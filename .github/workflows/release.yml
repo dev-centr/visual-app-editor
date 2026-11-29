@@ -102,6 +102,7 @@ jobs:
           name: visual-app-editor-vscode-release
           path: plugins/vscode/visual-app-editor-*.vsix
           if-no-files-found: error
+          retention-days: 1
 
   vscode-marketplace:
     name: VS Code Marketplace

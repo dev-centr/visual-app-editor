@@ -46,6 +46,7 @@ jobs:
           name: vae-react-adapter-dist
           path: adapters/react/dist
           if-no-files-found: error
+          retention-days: 3
 
   test:
     name: Analyze and test (Dart/Flutter)
@@ -111,6 +112,7 @@ jobs:
           name: visual-app-editor-intellij
           path: plugins/intellij/build/distributions/*.zip
           if-no-files-found: error
+          retention-days: 3
 
   vscode:
     name: VS Code extension
@@ -146,6 +148,7 @@ jobs:
           name: visual-app-editor-vscode
           path: plugins/vscode/*.vsix
           if-no-files-found: error
+          retention-days: 3
 
   build:
     name: Build ${{ matrix.triplet }}
@@ -219,6 +222,7 @@ jobs:
           name: visual-app-editor-${{ matrix.triplet }}
           path: apps/desktop/dist/*
           if-no-files-found: error
+          retention-days: 3
 
   encoding:
     uses: dev-centr/agent-rules/.github/workflows/encoding-guard.yml@main

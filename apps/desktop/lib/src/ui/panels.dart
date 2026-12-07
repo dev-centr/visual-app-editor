@@ -273,8 +273,9 @@ class ThemePanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: DropdownButtonFormField<String>(
+            key: ValueKey('font-pref-${c.fontPreference}'),
             isDense: true,
-            value: c.fontPreference,
+            initialValue: c.fontPreference,
             decoration: const InputDecoration(labelText: 'Preference'),
             items: const [
               DropdownMenuItem(value: 'mixed', child: Text('Mixed (OSS + retail)')),
@@ -287,8 +288,9 @@ class ThemePanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: DropdownButtonFormField<String>(
+            key: ValueKey('ui-sans-${c.uiSansFace}-${c.fontPreference}'),
             isDense: true,
-            value: c.uiSansFace,
+            initialValue: c.uiSansFace,
             decoration: const InputDecoration(labelText: 'UI sans (catalog id)'),
             items: [
               const DropdownMenuItem(value: null, child: Text('— not set —')),
@@ -304,8 +306,9 @@ class ThemePanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: DropdownButtonFormField<String>(
+            key: ValueKey('ui-mono-${c.uiMonoFace}'),
             isDense: true,
-            value: c.uiMonoFace,
+            initialValue: c.uiMonoFace,
             decoration: const InputDecoration(labelText: 'Code mono (catalog id)'),
             items: [
               const DropdownMenuItem(value: null, child: Text('— not set —')),

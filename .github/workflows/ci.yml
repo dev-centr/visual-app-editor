@@ -7,6 +7,7 @@
 # gradle/actions/setup-gradle v6.4.0.
 # Layout: packages/* + adapters/dart (pure Dart), adapters/react (Node/TS),
 # apps/desktop (Flutter app + installers).
+# Flutter SDK: .flutter-version (matches adapters/dart analyzer ^9 until AST port).
 name: CI
 
 on:
@@ -57,6 +58,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version-file: .flutter-version
           cache: true
       - uses: pnpm/action-setup@v6
         with:
@@ -99,6 +101,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version-file: .flutter-version
           cache: true
       - run: flutter pub get
       - name: Test, build and verify
@@ -133,6 +136,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version-file: .flutter-version
           cache: true
       - run: flutter pub get
         working-directory: .
@@ -173,12 +177,16 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version-file: .flutter-version
           cache: true
       - name: Set up Flutter (git, arm64)
         if: matrix.arch == 'arm64' && runner.os != 'macOS'
         shell: bash
         run: |
-          git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          ver="$(tr -d '[:space:]' < .flutter-version)"
+          git clone --depth 1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          git -C "$RUNNER_TEMP/flutter" fetch --depth 1 origin "refs/tags/${ver}:refs/tags/${ver}"
+          git -C "$RUNNER_TEMP/flutter" checkout "$ver"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter --version
 

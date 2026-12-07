@@ -11,6 +11,7 @@
 !/pubspec.yaml
 !/pubspec.lock
 !/analysis_options.yaml
+!/.flutter-version
 !/docs/**
 !/assets/**
 
@@ -29,6 +30,7 @@
 **/.dart_tool/
 **/.gradle/
 **/out/
+plugins/intellij/bin/
 **/*.vsix
 machine.md
 harness.md

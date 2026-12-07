@@ -58,11 +58,15 @@ class TypefaceCatalog {
     final sep = Platform.pathSeparator;
     final cwd = Directory.current.path;
     final script = Platform.script.toFilePath();
+    final libSrc = [sep, 'lib', 'src', sep].join();
+    final srcSeg = [sep, 'src', sep].join();
+    final catalogSeg = [sep, 'catalog', sep].join();
+    String pathUnder(List<String> parts) => [cwd, ...parts].join(sep);
     return [
-      '$cwd${sep}packages${sep}core${sep}lib${sep}catalog${sep}project-typefaces.sdl',
-      if (script.contains('${sep}lib${sep}src${sep}'))
-        script.replaceFirst('${sep}src${sep}', '${sep}catalog${sep}').replaceAll(RegExp(r'typeface_catalog\.dart$'), 'project-typefaces.sdl'),
-      '$cwd${sep}lib${sep}catalog${sep}project-typefaces.sdl',
+      pathUnder(['packages', 'core', 'lib', 'catalog', 'project-typefaces.sdl']),
+      if (script.contains(libSrc))
+        script.replaceFirst(srcSeg, catalogSeg).replaceAll(RegExp(r'typeface_catalog\.dart$'), 'project-typefaces.sdl'),
+      pathUnder(['lib', 'catalog', 'project-typefaces.sdl']),
     ];
   }
 
@@ -84,8 +88,8 @@ class TypefaceCatalog {
       out.add(
         TypefaceEntry(
           id: id,
-          display: '${tag.child('display')?.stringValue ?? id}',
-          tier: '${tag.child('tier')?.stringValue ?? 'oss'}',
+          display: tag.child('display')?.stringValue ?? id,
+          tier: tag.child('tier')?.stringValue ?? 'oss',
           fontsourceNpm: tag.child('fontsource')?.attributes['npm'] as String?,
           foundryUrl: tag.child('foundry_url')?.stringValue,
           recommendTags: tags,

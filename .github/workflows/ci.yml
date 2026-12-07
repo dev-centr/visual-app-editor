@@ -58,8 +58,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version-file: .flutter-version
-          cache: true
+          flutter-version: "3.47.7"
+          cache: false
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: adapters/react/package.json
@@ -101,8 +101,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version-file: .flutter-version
-          cache: true
+          flutter-version: "3.47.7"
+          cache: false
       - run: flutter pub get
       - name: Test, build and verify
         working-directory: plugins/intellij
@@ -136,8 +136,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version-file: .flutter-version
-          cache: true
+          flutter-version: "3.47.7"
+          cache: false
       - run: flutter pub get
         working-directory: .
       - run: pnpm install --frozen-lockfile
@@ -165,7 +165,7 @@ jobs:
           - { triplet: windows-arm64, os: windows-11-arm, arch: arm64 }
           - { triplet: linux-x64, os: ubuntu-latest, arch: x64 }
           - { triplet: linux-arm64, os: ubuntu-24.04-arm, arch: arm64 }
-          - { triplet: macos-arm64, os: macos-14, arch: arm64 }
+          - { triplet: macos-arm64, os: macos-15, arch: arm64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -177,8 +177,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version-file: .flutter-version
-          cache: true
+          flutter-version: "3.47.7"
+          cache: false
       - name: Set up Flutter (git, arm64)
         if: matrix.arch == 'arm64' && runner.os != 'macOS'
         shell: bash

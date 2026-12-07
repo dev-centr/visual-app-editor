@@ -6,6 +6,9 @@ Functional changes, newest first. Details: link:docs/modules/ROOT/pages/changelo
 |===
 | Date | Change
 
+| 2026-12-06
+| *Release 0.1.1*: project typography preference and typeface catalog; CI Flutter pin for `analyzer ^9`; changelog and version bump for installers and IDE plugins. Details: link:docs/modules/ROOT/pages/changelog.adoc[docs changelog].
+
 | 2026-10-20
 | *First public release 0.1.0*: https://github.com/dev-centr/visual-app-editor/releases/tag/v0.1.0[GitHub Release v0.1.0] with Windows x64/arm64, Linux x64/arm64 and macOS arm64 installers, the IntelliJ plugin zip and the VS Code `.vsix`. The VS Code extension is on the https://marketplace.visualstudio.com/items?itemName=devcentr.visual-app-editor[Visual Studio Marketplace]. Rolling releases `v0` and `v0.1` track the latest 0.x and 0.1.x.
 

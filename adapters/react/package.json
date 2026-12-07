@@ -1,6 +1,6 @@
 {
   "name": "@devcentr/vae-react-adapter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Visual App Editor language adapter for React and React Native (TypeScript compiler API).",
   "license": "MIT",
   "type": "module",

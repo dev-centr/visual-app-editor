@@ -6,6 +6,16 @@ Functional changes to Visual App Editor, newest first.
 
 image::screenshot.png[Visual App Editor editor]
 
+== 2026-12-06
+
+Patch release after the typeface catalog.
+
+=== Release 0.1.1
+
+* Project typography preference, typeface catalog in SDL, and Montserrat, IBM Plex Mono, Source Code Pro, and Space Grotesk in the catalog.
+* CI pins the Flutter SDK (`.flutter-version`) so `analyzer ^9` resolves on hosted runners; shorter artifact retention and cancel-in-progress for superseded runs; IDE plugin publish on `v*` tags.
+* Details: xref:changelog-details/2026-12-06 - Release 0.1.1.adoc[Release 0.1.1].
+
 == 2026-10-20
 
 First public release, and the IDE plugins.

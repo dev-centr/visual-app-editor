@@ -1,7 +1,7 @@
 name: visual_app_editor
 description: Visual App Editor desktop front end - offline visual UI builder for Flutter apps.
 publish_to: none
-version: 0.1.0+1
+version: 0.1.1+1
 resolution: workspace
 
 environment:

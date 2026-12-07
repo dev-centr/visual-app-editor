@@ -2,7 +2,7 @@
   "name": "visual-app-editor",
   "displayName": "Visual App Editor",
   "description": "Visual editing of Flutter (.dart) and React / React Native (.tsx/.jsx) UI source through the Visual App Editor service.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "devcentr",
   "license": "MIT",
   "private": true,

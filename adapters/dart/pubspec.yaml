@@ -1,6 +1,6 @@
 name: vae_dart_adapter
 description: Dart / Flutter language adapter for Visual App Editor - analyzer-based widget introspection and source round-trip editing.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 repository: https://github.com/dev-centr/visual-app-editor
 resolution: workspace

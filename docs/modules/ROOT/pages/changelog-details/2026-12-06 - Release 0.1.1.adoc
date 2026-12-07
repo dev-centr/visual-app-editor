@@ -1,0 +1,11 @@
+= 2026-12-06
+:page-audience: Developer
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== Release 0.1.1
+
+* Typography preference and `project-typefaces.sdl` catalog in project config; curated entries for Montserrat, IBM Plex Mono, Source Code Pro, and Space Grotesk.
+* CI uses `.flutter-version` (Flutter 3.47.7) so the workspace stays compatible with `adapters/dart`'s `analyzer ^9` constraint on current GitHub-hosted stable.
+* GitHub Actions: `retention-days` on artifacts, `concurrency` cancel-in-progress, and `release.yml` publishes JetBrains / VS Code / Open VSX on version tags when secrets are set.
+* Version primary source: `apps/desktop/pubspec.yaml`; IDE plugins `plugins/vscode/package.json` and `plugins/intellij/gradle.properties` must match the release tag.

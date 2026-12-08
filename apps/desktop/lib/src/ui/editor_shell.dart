@@ -129,9 +129,11 @@ class _Toolbar extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           IconButton(icon: const Icon(Icons.folder_open_outlined, size: 18), tooltip: 'Open project', onPressed: () => openProjectDialog(context, s)),
+          IconButton(icon: const Icon(Icons.system_update_alt, size: 18), tooltip: 'Settings — Updates & Diagnostics', onPressed: () => Navigator.of(context).pushNamed('/updates-diagnostics')),
           IconButton(icon: const Icon(Icons.info_outline, size: 18), tooltip: 'About', onPressed: () => showAbout(context)),
         ] else ...[
           const Spacer(),
+          IconButton(icon: const Icon(Icons.system_update_alt, size: 18), tooltip: 'Settings — Updates & Diagnostics', onPressed: () => Navigator.of(context).pushNamed('/updates-diagnostics')),
           IconButton(icon: const Icon(Icons.info_outline, size: 18), tooltip: 'About', onPressed: () => showAbout(context)),
         ],
       ]),

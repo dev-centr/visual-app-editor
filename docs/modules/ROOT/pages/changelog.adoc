@@ -6,6 +6,14 @@ Functional changes to Visual App Editor, newest first.
 
 image::screenshot.png[Visual App Editor editor]
 
+== 2026-12-07
+
+Integrated `app_essentials` (`UpdatesAndDiagnosticsSection`) into the desktop shell.
+
+=== Standardized Updates & Diagnostics settings
+
+* Added a **Settings — Updates & Diagnostics** toolbar button and route (`/updates-diagnostics`) backed by `app_essentials`, including version/channel readout, update checks, rotating diagnostics logs, redacted debug info copy/dump export, and external log openers.
+
 == 2026-12-06
 
 Patch release after the typeface catalog.

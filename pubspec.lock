@@ -17,6 +17,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.0.0"
+  app_essentials:
+    dependency: transitive
+    description:
+      path: "packages/flutter"
+      ref: "v0.1.0"
+      resolved-ref: b2efb6c4157d5a69f3e7a8de5c2042338f1320aa
+      url: "https://github.com/dev-centr/app-essentials.git"
+    source: git
+    version: "0.1.0"
   args:
     dependency: transitive
     description:

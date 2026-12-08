@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:app_essentials/app_essentials.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import 'src/ui/editor_shell.dart';
 import 'src/ui/editor_state.dart';
 import 'src/ui/theme.dart';
+import 'src/ui/updates_diagnostics_page.dart';
 import 'src/version.dart';
 
 final _shotKey = GlobalKey();
@@ -19,11 +21,12 @@ Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   final state = EditorState();
   await state.init();
+  final essentials = createVaeEssentialsController(state);
   final shotIdx = args.indexOf('--screenshot');
   final shotPath = shotIdx >= 0 && shotIdx + 1 < args.length ? args[shotIdx + 1] : null;
   final path = [for (var i = 0; i < args.length; i++) if (!args[i].startsWith('--') && (i == 0 || args[i - 1] != '--screenshot')) args[i]].firstOrNull;
   if (path != null) await state.openProject(path);
-  runApp(RepaintBoundary(key: _shotKey, child: VisualAppEditorApp(state)));
+  runApp(RepaintBoundary(key: _shotKey, child: VisualAppEditorApp(state, essentials: essentials)));
   if (shotPath != null) {
     // Debug aid: render the window to a PNG once it settles, then quit.
     await Future<void>.delayed(const Duration(seconds: 4));
@@ -36,13 +39,19 @@ Future<void> main(List<String> args) async {
 }
 
 class VisualAppEditorApp extends StatelessWidget {
-  const VisualAppEditorApp(this.state, {super.key});
+  const VisualAppEditorApp(this.state, {this.essentials, super.key});
   final EditorState state;
+  final AppEssentialsController? essentials;
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Visual App Editor',
         debugShowCheckedModeBanner: false,
         theme: Bench.theme(),
+        routes: {
+          '/updates-diagnostics': (_) => UpdatesDiagnosticsPage(
+                controller: essentials ?? createVaeEssentialsController(state),
+              ),
+        },
         home: EditorShell(state),
       );
 }

@@ -16,6 +16,11 @@ dependencies:
   vae_dart_adapter: any
   vae_protocol: any
   vae_service: any
+  app_essentials:
+    git:
+      url: https://github.com/dev-centr/app-essentials.git
+      path: packages/flutter
+      ref: v0.1.0
 
 dev_dependencies:
   flutter_test:

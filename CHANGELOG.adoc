@@ -6,6 +6,9 @@ Functional changes, newest first. Details: link:docs/modules/ROOT/pages/changelo
 |===
 | Date | Change
 
+| 2026-12-07
+| Integrated `app_essentials` (`UpdatesAndDiagnosticsSection`) into the desktop shell (`Settings — Updates & Diagnostics`), adding version/channel display, update checking, rotating diagnostics logs, redacted debug copy/export, and external log openers. Details: link:docs/modules/ROOT/pages/changelog.adoc[docs changelog].
+
 | 2026-12-06
 | *Release 0.1.1*: project typography preference and typeface catalog; CI Flutter pin for `analyzer ^9`; changelog and version bump for installers and IDE plugins. Details: link:docs/modules/ROOT/pages/changelog.adoc[docs changelog].
 

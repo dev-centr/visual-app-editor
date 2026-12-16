@@ -11,9 +11,9 @@ environment:
 dependencies:
   # analyzer 10+ reshaped the AST (NamedArgument, ClassBody, namePart);
   # port lib/src before raising this.
-  analyzer: ^9.0.0
+  analyzer: ^14.8.0
   path: ^1.9.0
   vae_core: any
 
 dev_dependencies:
-  test: ^1.25.0
+  test: ^1.32.0

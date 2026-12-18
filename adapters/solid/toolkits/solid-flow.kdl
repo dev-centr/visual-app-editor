@@ -1,0 +1,6 @@
+toolkit solid-flow {
+    name "SolidJS Control Flow"
+    package solid-js
+    import solid-js
+    adapter solid
+}

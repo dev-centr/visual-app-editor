@@ -1,0 +1,6 @@
+toolkit kobalte {
+    name "Kobalte"
+    package "@kobalte/core"
+    import "@kobalte/core"
+    adapter solid
+}

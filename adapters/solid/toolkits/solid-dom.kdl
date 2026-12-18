@@ -1,0 +1,6 @@
+toolkit solid-dom {
+    name "SolidJS HTML elements"
+    package solid-dom
+    import solid-js
+    adapter solid
+}

@@ -1,0 +1,6 @@
+toolkit solid-router {
+    name "Solid Router"
+    package "@solidjs/router"
+    import "@solidjs/router"
+    adapter solid
+}

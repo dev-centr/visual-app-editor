@@ -14,8 +14,8 @@ const serviceVersion = '0.1.0';
 class EditorService {
   EditorService(this.peer, {List<LanguageAdapter>? adapters}) : adapters = adapters ?? [DartFlutterAdapter()] {
     _register();
-    for (final sdl in bundledToolkits.values) {
-      _addManifests(sdl);
+    for (final kdl in bundledToolkits.values) {
+      _addManifests(kdl);
     }
   }
 
@@ -29,8 +29,8 @@ class EditorService {
   final _shutdown = Completer<void>();
   Future<void> get onShutdown => _shutdown.future;
 
-  void _addManifests(String sdl) {
-    for (final m in ToolkitManifest.parse(sdl)) {
+  void _addManifests(String kdl) {
+    for (final m in ToolkitManifest.parse(kdl)) {
       manifests[m.id] = m;
     }
   }
@@ -65,8 +65,8 @@ class EditorService {
 
     on(Methods.initialize, (p) {
       _initialized = true;
-      for (final sdl in (p['manifests'] as List? ?? const [])) {
-        _addManifests(sdl as String);
+      for (final kdl in (p['manifests'] as List? ?? const [])) {
+        _addManifests(kdl as String);
       }
       for (final e in (p['externalAdapters'] as List? ?? const [])) {
         final m = (e as Map).cast<String, Object?>();
@@ -197,7 +197,7 @@ class EditorService {
     });
 
     on(Methods.toolkitRegister, (p) {
-      _addManifests(p['sdl'] as String);
+      _addManifests((p['kdl'] ?? p['sdl']) as String);
       return {'ids': manifests.keys.toList()};
     });
     on(Methods.toolkitList, (p) => [

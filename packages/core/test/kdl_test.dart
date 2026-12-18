@@ -2,13 +2,13 @@ import 'package:test/test.dart';
 import 'package:vae_core/vae_core.dart';
 
 void main() {
-  test('parses tags, values, attributes and blocks', () {
-    final root = parseSdl('''
+  test('parses nodes, values, properties and blocks', () {
+    final root = parseKdl('''
 // comment
 project "demo" {
-  toolkits "widgets" "material"   # trailing
+  toolkits "widgets" "material"   // trailing
   theme seed="#112233" brightness="dark"
-  size 12 3.5 true null
+  size 12 3.5 #true #null
 }
 ''');
     final p = root.child('project')!;
@@ -61,6 +61,6 @@ toolkit "kit" {
   });
 
   test('reports errors with line numbers', () {
-    expect(() => parseSdl('a {\n b 1\n'), throwsA(isA<SdlParseException>()));
+    expect(() => parseKdl('a {\n b 1\n'), throwsA(isA<KdlParseException>()));
   });
 }

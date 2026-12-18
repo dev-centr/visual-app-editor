@@ -90,7 +90,7 @@ export class ServiceManager implements vscode.Disposable {
       out.externalAdapters = [{ id: 'react', extensions: ['.tsx', '.jsx'], command: argv }];
       const cli = [...argv].reverse().find((a) => a.endsWith('.js'));
       const kits = cli && path.join(path.dirname(path.dirname(cli)), 'toolkits');
-      if (kits && fs.existsSync(kits)) out.manifests = fs.readdirSync(kits).filter((f) => f.endsWith('.sdl')).map((f) => fs.readFileSync(path.join(kits, f), 'utf8'));
+      if (kits && fs.existsSync(kits)) out.manifests = fs.readdirSync(kits).filter((f) => f.endsWith('.kdl')).map((f) => fs.readFileSync(path.join(kits, f), 'utf8'));
     }
     return out;
   }
@@ -204,7 +204,7 @@ export class ServiceManager implements vscode.Disposable {
 
   async setDevice(id: string) {
     this.publish({ device: id });
-    // Persisted in the project's visual_app_editor.sdl so the desktop app agrees.
+    // Persisted in the project's visual_app_editor.kdl so the desktop app agrees.
     if (this.openRoot) await this.call('project/setConfig', { device: id }).catch(() => {});
   }
 }

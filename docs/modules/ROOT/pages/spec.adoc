@@ -7,7 +7,7 @@ It is a framework-neutral core and editing service. Language adapters plug into 
 This page is the architecture and the roadmap. It states what the editor must do, how the modules fit together, the file formats it reads and writes, and what comes next.
 The wire protocol has its own page: xref:protocol.adoc[].
 
-NOTE: The project was called _Widget Bench_ until October 2026. Projects that still have a `widget_bench.sdl` file are read as before; the next save writes `visual_app_editor.sdl`.
+NOTE: The project was called _Widget Bench_ until October 2026. Projects that still have a `widget_bench.sdl` or `visual_app_editor.sdl` file are read as before; the next save writes `visual_app_editor.kdl`.
 Sections marked *Implemented* describe the current code; *Planned* items are on the roadmap.
 
 image::screenshot.png[Editor layout: navigation rail and widget tree on the left, device canvas in the middle, properties on the right, toolbar on top]
@@ -40,7 +40,7 @@ image::screenshot.png[Editor layout: navigation rail and widget tree on the left
 | Icons for *Pages*, *Toolbox*, *Tree*, *Theme*, *Toolkits*. Selecting one swaps the left panel.
 
 | Left panel
-| Pages list with *New page*; toolbox with search, category groups and drag sources; widget tree with move up / down, wrap-with and delete; theme seed colour, brightness, and *typography* (OSS/retail/mixed preference + catalog face ids stored in `visual_app_editor.sdl`); toolkit list with load / unload and *pub get*.
+| Pages list with *New page*; toolbox with search, category groups and drag sources; widget tree with move up / down, wrap-with and delete; theme seed colour, brightness, and *typography* (OSS/retail/mixed preference + catalog face ids stored in `visual_app_editor.kdl`); toolkit list with load / unload and *pub get*.
 
 | Canvas (center)
 | The selected page rendered inside a phone, tablet or desktop frame on a dotted backdrop, with zoom. Clicking a widget selects it; the selection is outlined and labelled.
@@ -55,7 +55,7 @@ image::screenshot.png[Editor layout: navigation rail and widget tree on the left
 | Last action, edit errors and live-run output.
 |===
 
-The editor uses a dark theme. The canvas uses the project's preview theme (seed colour and brightness from `visual_app_editor.sdl`).
+The editor uses a dark theme. The canvas uses the project's preview theme (seed colour and brightness from `visual_app_editor.kdl`).
 
 == Architecture
 
@@ -65,7 +65,7 @@ The editor uses a dark theme. The canvas uses the project's preview theme (seed 
 
 [source,text]
 ----
-packages/core       vae_core      framework-neutral model: SDL, tree, catalog, edit ops,
+packages/core       vae_core      framework-neutral model: KDL, tree, catalog, edit ops,
                                   device presets, LanguageAdapter interface, project config
 packages/protocol   vae_protocol  JSON-RPC 2.0 framing (Content-Length), method names, peer
 packages/service    vae_service   headless editing service: project, documents, undo-free
@@ -139,14 +139,14 @@ See xref:protocol.adoc[] for the method list.
 
 | `react-native`
 | *Implemented, shares `react`*
-| Same parser and edits; `toolkits/react-native.sdl` selects the catalog. Preview rendering is planned (see <<preview>>).
+| Same parser and edits; `toolkits/react-native.kdl` selects the catalog. Preview rendering is planned (see <<preview>>).
 
 | Others
 | *Planned*
 | The adapter contract (`adapter/pages`, `adapter/applyEdit`, `adapter/loadToolkit` over stdio) is language-agnostic. Candidates: Vue/Svelte single-file components, Angular templates, Ionic (on top of React/Angular/Vue adapters plus an Ionic catalog), legacy Cordova/PhoneGap HTML apps (HTML adapter), Jetpack Compose and SwiftUI (Kotlin/Swift parsers), .NET MAUI XAML.
 |===
 
-Adding an adapter means implementing `LanguageAdapter` in Dart, or speaking the three `adapter/*` methods from any language, and shipping SDL manifests with `adapter "<id>"`.
+Adding an adapter means implementing `LanguageAdapter` in Dart, or speaking the three `adapter/*` methods from any language, and shipping KDL manifests with `adapter "<id>"`.
 
 === Front ends
 
@@ -286,13 +286,13 @@ React Native's live preview is planned on the same model: a Metro dev server plu
 
 == File formats
 
-All editor configuration uses SDL (https://sdlang.org[Simple Declarative Language]).
+All editor configuration uses KDL (https://kdl.dev[KDL Document Language]).
 
-=== Project settings: `visual_app_editor.sdl`
+=== Project settings: `visual_app_editor.kdl`
 
 Lives in the project root. Safe to commit.
 
-[source,sdl]
+[source,kdl]
 ----
 project "sample_app" {
 	toolkits "widgets" "material" "cupertino"   // manifest ids to load
@@ -301,7 +301,7 @@ project "sample_app" {
 }
 ----
 
-=== Toolkit manifests: `toolkits/*.sdl`
+=== Toolkit manifests: `toolkits/*.kdl`
 
 See xref:toolkit-manifests.adoc[].
 

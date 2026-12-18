@@ -5,7 +5,7 @@ Our own IntelliJ Platform plugin (Kotlin, IntelliJ Platform Gradle Plugin 2.x). 
 - **Tool window** *Visual App Editor* (right side): the widget tree of the current `.dart` / `.tsx` / `.jsx` file, with page picker, move up/down, wrap with, delete, and double-click to jump to the source.
 - **Properties** tab: every named parameter of the selected widget. Unset values stay blank (the type and default are in the third column). Editing a value sends `setArgument` / `removeArgument` / `setText`.
 - **Toolbox** tab: searchable palette from the loaded toolkits. Double-click (or *Insert into selection*) sends `insertChild`.
-- **Device** switcher: phone / tablet / desktop / web modes and their presets, persisted in `visual_app_editor.sdl`. The **Preview** tab draws the tree as a wireframe at that size.
+- **Device** switcher: phone / tablet / desktop / web modes and their presets, persisted in `visual_app_editor.kdl`. The **Preview** tab draws the tree as a wireframe at that size.
 - Every change is applied with `WriteCommandAction` as one minimal document replacement, so **Undo** and VCS work as usual. Unsaved buffer text is synced to the service before each edit (`document/sync`).
 
 Targets IntelliJ Platform **2026.2 (build 262)** and later: IntelliJ IDEA 2026.2+ and Android Studio 2026.2+. It needs Java 25 to build.

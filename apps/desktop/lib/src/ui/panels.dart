@@ -331,7 +331,7 @@ class ThemePanel extends StatelessWidget {
         const Padding(
           padding: EdgeInsets.all(12),
           child: Text(
-            'Stored in visual_app_editor.sdl (typography). Mirror in .devcentr/fonts.sdl for DevCentr. Does not change app ThemeData or install npm packages yet.',
+            'Stored in visual_app_editor.kdl (typography). Mirror in .devcentr/fonts.kdl for DevCentr. Does not change app ThemeData or install npm packages yet.',
             style: TextStyle(fontSize: 11, color: Bench.muted),
           ),
         ),

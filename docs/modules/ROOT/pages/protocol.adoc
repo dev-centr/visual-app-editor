@@ -11,7 +11,7 @@ Content-Length: 52\r\n
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}
 ----
 
-Manifests for non-Dart adapters (for example `adapters/react/toolkits/*.sdl`) are passed as `initialize.manifests`.
+Manifests for non-Dart adapters (for example `adapters/react/toolkits/*.kdl`) are passed as `initialize.manifests`.
 
 The transport is stdio for out-of-process use, or `connectInProcess()` in Dart, which still passes every message through JSON.
 The reference implementation lives in `packages/protocol`. The TypeScript copy of the framing is in `adapters/react/src/rpc.ts`.
@@ -23,7 +23,7 @@ The reference implementation lives in `packages/protocol`. The TypeScript copy o
 | Method | Params | Result
 
 | `initialize`
-| `clientName?`, `manifests?: string[]` (SDL text), `externalAdapters?: [{id, extensions, command: string[], cwd?}]`
+| `clientName?`, `manifests?: string[]` (KDL text), `externalAdapters?: [{id, extensions, command: string[], cwd?}]`
 | `serverInfo {name, version}`, `capabilities {editOps, adapters: [{id, extensions}]}`
 
 | `shutdown`
@@ -41,7 +41,7 @@ Any other method except `device/presets` sent before `initialize` fails with `no
 
 | `project/open` | `root` | `name`, `root`, `kind` (`flutter` or `node`), `pages: PageInfo[]`, `config`
 | `project/pages` | none | `PageInfo[]`
-| `project/config` | none | the `visual_app_editor.sdl` settings
+| `project/config` | none | the `visual_app_editor.kdl` settings
 | `project/setConfig` | `toolkits?`, `device?`, `seedColor?`, `dark?` | the updated config, written to disk
 | `project/addPage` | `className` | `{file}` (Flutter projects)
 |===
@@ -68,7 +68,7 @@ Values and snippets are source text in the file's own language.
 |===
 | Method | Params | Result
 
-| `toolkit/register` | `sdl` | `{ids}` (all known manifest ids)
+| `toolkit/register` | `kdl` (or legacy `sdl`) | `{ids}` (all known manifest ids)
 | `toolkit/list` | none | `[{id, name, package, import, adapter, loaded, count}]`
 | `toolkit/load` | `id` | `{id, count}`
 | `toolkit/unload` | `id` | `null`

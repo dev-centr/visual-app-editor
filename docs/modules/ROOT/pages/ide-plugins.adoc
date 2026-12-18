@@ -28,6 +28,6 @@ So undo, dirty state, formatting-on-save and VCS behave exactly as for a manual 
 Adapter failures, such as the React adapter process dying, come back as error `-32040` with the adapter's stderr and show in the plugin. The plugin never shows an empty tree for them.
 
 The IDE plugins do not render widgets. Live rendering stays with the desktop app's canvas and the planned `device_preview` harness (see xref:spec.adoc#device-preview[]).
-The device switcher sets the same `device` preset in `visual_app_editor.sdl` that the desktop app and the harness use.
+The device switcher sets the same `device` preset in `visual_app_editor.kdl` that the desktop app and the harness use.
 
 Install from file and publishing: xref:publishing-ide-plugins.adoc[].

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:vae_core/src/sdl.dart';
+import 'package:vae_core/src/kdl.dart';
 
 /// Curated OSS + retail metadata (no font binaries). Sync with agent-rules catalog.
 class TypefaceEntry {
@@ -39,9 +39,9 @@ class TypefaceCatalog {
   Iterable<TypefaceEntry> ossWithRecommend(String tag) =>
       faces.where((f) => f.isOss && f.recommendTags.contains(tag));
 
-  static TypefaceCatalog bundled() => parse(loadBundledSdl());
+  static TypefaceCatalog bundled() => parse(loadBundledKdl());
 
-  static String loadBundledSdl() {
+  static String loadBundledKdl() {
     final override = Platform.environment['VAE_TYPEFACE_CATALOG'];
     if (override != null && override.isNotEmpty) {
       final f = File(override);
@@ -51,7 +51,7 @@ class TypefaceCatalog {
       final f = File(path);
       if (f.existsSync()) return f.readAsStringSync();
     }
-    return _embeddedCatalogSdl;
+    return _embeddedCatalogKdl;
   }
 
   static List<String> _catalogCandidates() {
@@ -63,15 +63,15 @@ class TypefaceCatalog {
     final catalogSeg = [sep, 'catalog', sep].join();
     String pathUnder(List<String> parts) => [cwd, ...parts].join(sep);
     return [
-      pathUnder(['packages', 'core', 'lib', 'catalog', 'project-typefaces.sdl']),
+      pathUnder(['packages', 'core', 'lib', 'catalog', 'project-typefaces.kdl']),
       if (script.contains(libSrc))
-        script.replaceFirst(srcSeg, catalogSeg).replaceAll(RegExp(r'typeface_catalog\.dart$'), 'project-typefaces.sdl'),
-      pathUnder(['lib', 'catalog', 'project-typefaces.sdl']),
+        script.replaceFirst(srcSeg, catalogSeg).replaceAll(RegExp(r'typeface_catalog\.dart$'), 'project-typefaces.kdl'),
+      pathUnder(['lib', 'catalog', 'project-typefaces.kdl']),
     ];
   }
 
-  static TypefaceCatalog parse(String sdl) {
-    final root = parseSdl(sdl);
+  static TypefaceCatalog parse(String kdl) {
+    final root = parseKdl(kdl);
     final cat = root.child('catalog') ?? root;
     final out = <TypefaceEntry>[];
     for (final tag in cat.all('face')) {
@@ -100,8 +100,8 @@ class TypefaceCatalog {
   }
 }
 
-/// Minimal embedded catalog when the SDL file is not on disk (compiled snapshots).
-const _embeddedCatalogSdl = r'''
+/// Minimal embedded catalog when the KDL file is not on disk (compiled snapshots).
+const _embeddedCatalogKdl = r'''
 catalog "project-typefaces" version "2026.10.20" {
   face "dm-sans" { display "DM Sans" tier oss fontsource npm "@fontsource-variable/dm-sans" recommend oss_ui_sans }
   face "inter" { display "Inter" tier oss fontsource npm "@fontsource-variable/inter" recommend oss_ui_sans }

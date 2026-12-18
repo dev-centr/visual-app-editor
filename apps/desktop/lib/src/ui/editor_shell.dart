@@ -286,7 +286,7 @@ class _Welcome extends StatelessWidget {
 Future<String> createSampleProject() async {
   final home = Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'] ?? Directory.systemTemp.path;
   final root = Directory('$home${Platform.pathSeparator}VisualAppEditor${Platform.pathSeparator}sample_app');
-  for (final f in ['pubspec.yaml', 'visual_app_editor.sdl', 'lib/main.dart', 'lib/pages/home_page.dart', 'lib/pages/settings_page.dart']) {
+  for (final f in ['pubspec.yaml', 'visual_app_editor.kdl', 'lib/main.dart', 'lib/pages/home_page.dart', 'lib/pages/settings_page.dart']) {
     final out = File('${root.path}/$f');
     if (out.existsSync()) continue;
     out.parent.createSync(recursive: true);

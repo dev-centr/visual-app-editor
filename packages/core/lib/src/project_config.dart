@@ -1,6 +1,6 @@
-import 'sdl.dart';
+import 'kdl.dart';
 
-/// Editor settings stored in `<project>/visual_app_editor.sdl`.
+/// Editor settings stored in `<project>/visual_app_editor.kdl`.
 class ProjectConfig {
   ProjectConfig({
     this.toolkits = const ['widgets', 'material'],
@@ -17,18 +17,19 @@ class ProjectConfig {
   int seedColor;
   bool dark;
 
-  /// `oss`, `retail`, or `mixed` — aligns with `.devcentr/fonts.sdl` / agent-rules font-project-lock.
+  /// `oss`, `retail`, or `mixed` — aligns with `.devcentr/fonts.kdl` / agent-rules font-project-lock.
   String fontPreference;
   String? uiSansFace;
   String? uiMonoFace;
 
-  static const fileName = 'visual_app_editor.sdl';
+  static const fileName = 'visual_app_editor.kdl';
 
-  /// Pre-rename name, still read when [fileName] is missing.
+  /// Pre-migration / pre-rename names, still read when [fileName] is missing.
+  static const legacyFileNames = ['visual_app_editor.sdl', 'widget_bench.sdl'];
   static const legacyFileName = 'widget_bench.sdl';
 
   static ProjectConfig parse(String text) {
-    final root = parseSdl(text);
+    final root = parseKdl(text);
     final proj = root.child('project') ?? root;
     final theme = proj.child('theme');
     final seed = theme?.attributes['seed'];
@@ -46,19 +47,19 @@ class ProjectConfig {
 
   String write(String projectName) {
     final hex = (seedColor & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
-    final children = <SdlTag>[
-      SdlTag('toolkits', values: [...toolkits]),
-      SdlTag('device', values: [device]),
-      SdlTag('theme', attributes: {'seed': '#$hex', 'brightness': dark ? 'dark' : 'light'}),
+    final children = <KdlNode>[
+      KdlNode('toolkits', values: [...toolkits]),
+      KdlNode('device', values: [device]),
+      KdlNode('theme', attributes: {'seed': '#$hex', 'brightness': dark ? 'dark' : 'light'}),
     ];
     if (fontPreference != 'mixed' || uiSansFace != null || uiMonoFace != null) {
       final attrs = <String, Object?>{'preference': fontPreference};
       if (uiSansFace != null) attrs['ui_sans'] = uiSansFace;
       if (uiMonoFace != null) attrs['ui_mono'] = uiMonoFace;
-      children.add(SdlTag('typography', attributes: attrs));
+      children.add(KdlNode('typography', attributes: attrs));
     }
-    return '// Visual App Editor project settings. Safe to commit; edited by the app.\n${writeSdl([
-      SdlTag('project', values: [projectName], children: children),
+    return '// Visual App Editor project settings. Safe to commit; edited by the app.\n${writeKdl([
+      KdlNode('project', values: [projectName], children: children),
     ])}';
   }
 }

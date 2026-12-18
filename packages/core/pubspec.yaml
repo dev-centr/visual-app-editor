@@ -1,5 +1,5 @@
 name: vae_core
-description: Framework-neutral core of Visual App Editor - component tree model, SDL toolkit catalogs, source-edit operations and device presets.
+description: Framework-neutral core of Visual App Editor - component tree model, KDL toolkit catalogs, source-edit operations and device presets.
 version: 0.1.1
 publish_to: none
 repository: https://github.com/dev-centr/visual-app-editor

@@ -37,7 +37,10 @@ class Project {
       throw FileSystemException('Not a project (no pubspec.yaml or package.json)', root);
     }
     var cfgFile = File(p.join(root, ProjectConfig.fileName));
-    if (!cfgFile.existsSync()) cfgFile = File(p.join(root, ProjectConfig.legacyFileName));
+    for (final legacy in ProjectConfig.legacyFileNames) {
+      if (cfgFile.existsSync()) break;
+      cfgFile = File(p.join(root, legacy));
+    }
     final cfg = cfgFile.existsSync() ? ProjectConfig.parse(cfgFile.readAsStringSync()) : ProjectConfig();
     final proj = Project._(root, name, cfg, kind);
     proj._scan(editable);

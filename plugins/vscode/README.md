@@ -4,7 +4,7 @@ Our own VS Code extension (TypeScript, esbuild, pnpm). It is a front end for the
 
 - **Widget Tree** view (Visual App Editor activity bar icon): the tree of the current `.dart` / `.tsx` / `.jsx` file. It has a page picker, inline move up/down, wrap and delete, and a context menu entry to reveal the source.
 - **Inspector** webview:
-  - a device mode switcher (phone / tablet / desktop / web) with presets, saved in `visual_app_editor.sdl`;
+  - a device mode switcher (phone / tablet / desktop / web) with presets, saved in `visual_app_editor.kdl`;
   - properties of the selected widget (unset values stay blank, with the default as placeholder);
   - a searchable toolbox (double-click to insert into the selection).
 - Edits are applied as a `WorkspaceEdit`: one minimal replacement, one undo step. Unsaved changes are synced to the service before each edit.

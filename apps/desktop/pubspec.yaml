@@ -31,7 +31,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/sample_app/pubspec.yaml
-    - assets/sample_app/visual_app_editor.sdl
+    - assets/sample_app/visual_app_editor.kdl
     - assets/sample_app/lib/main.dart
     - assets/sample_app/lib/pages/home_page.dart
     - assets/sample_app/lib/pages/settings_page.dart

@@ -1,4 +1,4 @@
-import 'sdl.dart';
+import 'kdl.dart';
 
 /// One constructor parameter of a palette widget.
 class WidgetParam {
@@ -126,9 +126,9 @@ class WidgetSpec {
   }
 }
 
-/// Toolkit plugin manifest (`toolkits/<id>.sdl`).
+/// Toolkit plugin manifest (`toolkits/<id>.kdl`).
 ///
-/// ```sdl
+/// ```kdl
 /// toolkit "material" {
 ///   name "Material"
 ///   package "flutter"
@@ -165,7 +165,7 @@ class ToolkitManifest {
   final List<String> baseClasses;
 
   static List<ToolkitManifest> parse(String source) {
-    final root = parseSdl(source);
+    final root = parseKdl(source);
     return [
       for (final t in root.all('toolkit'))
         ToolkitManifest(

@@ -59,7 +59,7 @@ Visual App Editor is for developers who want to lay out screens by clicking and 
 
 Panels: pages, toolbox, widget tree, canvas with a phone / tablet / desktop / web mode switcher (responsive presets, not separate layouts), properties, theme, toolkits, and a code view.
 
-> Formerly *Widget Bench*. The repository was renamed in October 2026, and old `widget_bench.sdl` project files are still read.
+> Formerly *Widget Bench*. The repository was renamed in October 2026, and old `widget_bench.sdl` / `visual_app_editor.sdl` project files are still read.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -71,7 +71,7 @@ Panels: pages, toolbox, widget tree, canvas with a phone / tablet / desktop / we
 | Source analysis | [`package:analyzer`](https://pub.dev/packages/analyzer) (Dart), [TypeScript compiler API](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API) (React / React Native) |
 | Service | JSON-RPC 2.0 over stdio with `Content-Length` framing |
 | Tooling | Dart pub workspace, Node 20+ with [pnpm](https://pnpm.io) and [Vitest](https://vitest.dev) |
-| Configuration | [SDL](https://sdlang.org) (`visual_app_editor.sdl`, toolkit manifests) |
+| Configuration | [KDL](https://kdl.dev) (`visual_app_editor.kdl`, toolkit manifests) |
 | Docs | AsciiDoc |
 | Packaging | [Inno Setup](https://jrsoftware.org/isinfo.php), [AppImage](https://appimage.org), `dpkg-deb`, `hdiutil` |
 
@@ -81,7 +81,7 @@ Panels: pages, toolbox, widget tree, canvas with a phone / tablet / desktop / we
 
 | Path | What | Status |
 | --- | --- | --- |
-| `packages/core` | `vae_core`: framework-neutral tree, catalog, edit ops, device presets, SDL | implemented |
+| `packages/core` | `vae_core`: framework-neutral tree, catalog, edit ops, device presets, KDL | implemented |
 | `packages/protocol` | `vae_protocol`: JSON-RPC framing, method names, peer | implemented |
 | `packages/service` | `vae_service`: headless editing service (`bin/vae_service.dart` on stdio) | implemented |
 | `adapters/dart` | Dart/Flutter adapter (`package:analyzer`) and bundled toolkit manifests | implemented |
@@ -155,9 +155,9 @@ Installers (run from `apps/desktop`): `packaging/windows/build-installer.ps1`, `
 
 ## Toolkits
 
-A toolkit is an SDL manifest naming a package and the folders to scan:
+A toolkit is a KDL manifest naming a package and the folders to scan:
 
-```sdl
+```kdl
 toolkit "forui" {
 	name "Forui"
 	package "forui"

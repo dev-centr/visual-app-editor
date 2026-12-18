@@ -9,6 +9,6 @@ Org rules: `dev-centr/agent-rules` `AGENTS.md` (org layer wins). Facts for this 
 - Editing toolkit manifests in `adapters/dart/toolkits/`: rerun `dart run tool/gen_bundled.dart` in `adapters/dart` (a test fails if out of sync).
 - The desktop app is a protocol client; new editing behaviour goes in the service/adapters, not `apps/desktop`.
 - README screenshot: in `apps/desktop`, `flutter test tool/screenshot/readme_screenshot_test.dart` (needs `FLUTTER_ROOT` or flutter on PATH; Windows for Consolas) writes `docs/modules/ROOT/images/screenshot.png`.
-- Config files are SDL (`visual_app_editor.sdl`; `widget_bench.sdl` is still read).
+- Config files are KDL (`visual_app_editor.kdl`; legacy `visual_app_editor.sdl` and `widget_bench.sdl` are still read).
 - Installers: `apps/desktop/packaging/` scripts; CI uploads `visual-app-editor-<triplet>` artifacts. Do not create releases or tags unless asked. Do not publish packages (intent is documented in the spec).
 - Changelog: `docs/modules/ROOT/pages/changelog.adoc` + `changelog-details/`, mirrored in `CHANGELOG.adoc`.

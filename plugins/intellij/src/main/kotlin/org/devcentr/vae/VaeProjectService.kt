@@ -129,11 +129,11 @@ class VaeProjectService(private val project: Project) : Disposable {
         if (react.isNotEmpty()) {
             val argv = ServiceCommand.argv(react)
             out["externalAdapters"] = listOf(mapOf("id" to "react", "extensions" to listOf(".tsx", ".jsx"), "command" to argv))
-            // adapters/react/dist/cli.js -> adapters/react/toolkits/*.sdl
+            // adapters/react/dist/cli.js -> adapters/react/toolkits/*.kdl
             val cli = argv.lastOrNull { it.endsWith(".js") }?.let { File(it) }
             val kits = cli?.parentFile?.parentFile?.let { File(it, "toolkits") }
-            val sdl = kits?.listFiles { f -> f.name.endsWith(".sdl") }?.map { it.readText() }.orEmpty()
-            if (sdl.isNotEmpty()) out["manifests"] = sdl
+            val kdl = kits?.listFiles { f -> f.name.endsWith(".kdl") }?.map { it.readText() }.orEmpty()
+            if (kdl.isNotEmpty()) out["manifests"] = kdl
         }
         return out
     }
@@ -266,7 +266,7 @@ class VaeProjectService(private val project: Project) : Disposable {
     fun setDevice(id: String) {
         VaeSettings.get().state.devicePreset = id
         publish(state.copy(device = id))
-        // Persist in the project's visual_app_editor.sdl too, so the desktop app agrees.
+        // Persist in the project's visual_app_editor.kdl too, so the desktop app agrees.
         if (openRoot != null) background("Device") { call("project/setConfig", mapOf("device" to id)) }
     }
 

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="vae-arch-title vae-arch-desc">
+  <title id="vae-arch-title">Visual App Editor Vite &amp; SolidJS Architecture</title>
+  <desc id="vae-arch-desc">Diagram showing bi-directional source editing between the Shadow-DOM SolidJS 2.0 overlay in the browser, the Vite plugin and DiskSyncEngine, the TypeScript AST adapter, and .tsx files on disk shared with IDEs and AI coding agents.</desc>
+  <style>
+    :root {
+      --vae-d-canvas: #f8fafc;
+      --vae-d-surface: #ffffff;
+      --vae-d-surface-alt: #eef2f6;
+      --vae-d-border: #cbd5e1;
+      --vae-d-text: #0f172a;
+      --vae-d-muted: #475569;
+      --vae-d-accent: #2563eb;
+      --vae-d-accent-soft: #dbeafe;
+      --vae-d-success: #059669;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --vae-d-canvas: #101315;
+        --vae-d-surface: #1d2428;
+        --vae-d-surface-alt: #232b30;
+        --vae-d-border: #2e373d;
+        --vae-d-text: #e6eaed;
+        --vae-d-muted: #8a969e;
+        --vae-d-accent: #4b8bff;
+        --vae-d-accent-soft: #1b2a44;
+        --vae-d-success: #34d399;
+      }
+    }
+    .bg { fill: var(--vae-d-canvas, #f8fafc); }
+    .card { fill: var(--vae-d-surface, #ffffff); stroke: var(--vae-d-border, #cbd5e1); stroke-width: 1.5; rx: 10; }
+    .card-accent { fill: var(--vae-d-accent-soft, #dbeafe); stroke: var(--vae-d-accent, #2563eb); stroke-width: 1.5; rx: 10; }
+    .card-alt { fill: var(--vae-d-surface-alt, #eef2f6); stroke: var(--vae-d-border, #cbd5e1); stroke-width: 1.5; rx: 10; }
+    .title { font: 700 14px 'Segoe UI', system-ui, sans-serif; fill: var(--vae-d-text, #0f172a); }
+    .sub { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: var(--vae-d-muted, #475569); }
+    .mono { font: 600 11px Consolas, monospace; fill: var(--vae-d-accent, #2563eb); }
+    .edge { stroke: var(--vae-d-accent, #2563eb); stroke-width: 2; fill: none; }
+    .edge-muted { stroke: var(--vae-d-muted, #475569); stroke-width: 1.75; stroke-dasharray: 5 4; fill: none; }
+    .edge-label { font: 600 11px 'Segoe UI', system-ui, sans-serif; fill: var(--vae-d-muted, #475569); text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vae-d-accent, #2563eb)" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vae-d-muted, #475569)" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="920" height="380" rx="12" />
+
+  <!-- Column 1: Browser -->
+  <rect class="card-accent" x="28" y="34" width="230" height="205" rx="10" />
+  <text class="title" x="44" y="60">Browser (Live App + Overlay)</text>
+  <text class="sub" x="44" y="80">SolidJS 2.0 / SolidStart / React</text>
+  <rect class="card" x="44" y="96" width="198" height="58" rx="8" />
+  <text class="title" x="56" y="118">App DOM (HMR + SSR)</text>
+  <text class="mono" x="56" y="138">data-vae-source="file:line:col"</text>
+  <rect class="card" x="44" y="166" width="198" height="58" rx="8" />
+  <text class="title" x="56" y="188">Shadow-DOM Overlay</text>
+  <text class="sub" x="56" y="208">Inspector + Tree + WebMCP</text>
+
+  <!-- Column 2: Vite Dev Server & DiskSyncEngine -->
+  <rect class="card" x="345" y="34" width="230" height="205" rx="10" />
+  <text class="title" x="361" y="60">Vite Dev Plugin (@devcentr/vae-vite)</text>
+  <text class="sub" x="361" y="80">Dev-only (zero prod output)</text>
+  <rect class="card-alt" x="361" y="96" width="198" height="58" rx="8" />
+  <text class="title" x="373" y="118">Pre-Transform Source Tagger</text>
+  <text class="sub" x="373" y="138">MagicString + exact line/col</text>
+  <rect class="card-alt" x="361" y="166" width="198" height="58" rx="8" />
+  <text class="title" x="373" y="188">DiskSyncEngine</text>
+  <text class="sub" x="373" y="208">File lock + SHA-256 guard + Undo</text>
+
+  <!-- Column 3: AST Adapter & Disk -->
+  <rect class="card" x="662" y="34" width="230" height="205" rx="10" />
+  <text class="title" x="678" y="60">AST Adapter &amp; Source Disk</text>
+  <text class="sub" x="678" y="80">@devcentr/vae-solid-adapter</text>
+  <rect class="card-alt" x="678" y="96" width="198" height="58" rx="8" />
+  <text class="title" x="690" y="118">TS Compiler API Patcher</text>
+  <text class="sub" x="690" y="138">Byte-exact spans + parse check</text>
+  <rect class="card" x="678" y="166" width="198" height="58" rx="8" />
+  <text class="title" x="690" y="188">src/**/*.tsx on Disk</text>
+  <text class="mono" x="690" y="208">Single Source of Truth</text>
+
+  <!-- Bottom Row: Coexistence -->
+  <rect class="card-alt" x="345" y="284" width="230" height="66" rx="10" />
+  <text class="title" x="361" y="310">IDE &amp; AI Coding Agents</text>
+  <text class="sub" x="361" y="330">Cursor, Antigravity, VS Code, Git</text>
+
+  <rect class="card-alt" x="662" y="284" width="230" height="66" rx="10" />
+  <text class="title" x="678" y="310">vae_service (JSON-RPC)</text>
+  <text class="sub" x="678" y="330">Desktop, VS Code, IntelliJ clients</text>
+
+  <!-- Arrows -->
+  <path class="edge" d="M 258 195 L 342 195" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text class="edge-label" x="300" y="185">HMR WS</text>
+
+  <path class="edge" d="M 258 125 L 342 125" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text class="edge-label" x="300" y="115">Vite HMR</text>
+
+  <path class="edge" d="M 575 125 L 659 125" marker-end="url(#arrow)" />
+  <text class="edge-label" x="617" y="115">AST ops</text>
+
+  <path class="edge" d="M 575 195 L 659 195" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text class="edge-label" x="617" y="185">Atomic I/O</text>
+
+  <path class="edge-muted" d="M 575 317 L 678 224" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)" />
+  <text class="edge-label" x="612" y="266">Concurrent edits</text>
+
+  <path class="edge-muted" d="M 777 284 L 777 242" marker-end="url(#arrow-muted)" />
+</svg>

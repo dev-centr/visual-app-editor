@@ -75,9 +75,13 @@ adapters/dart       vae_dart_adapter      Dart/Flutter: analyzer-based introspec
                                   source edits, bundled toolkit manifests
 adapters/react      @devcentr/vae-react-adapter  React + React Native via the TypeScript
                                   compiler API (Node, pnpm); stdio adapter process
+adapters/solid      @devcentr/vae-solid-adapter  SolidJS 2.0 / SolidStart / JSX adapter,
+                                  source tagger, Tailwind conflict merger (Node, pnpm)
 apps/desktop        visual_app_editor     Flutter desktop front end + installers
 plugins/intellij    visual-app-editor-intellij   IntelliJ / Android Studio front end (Kotlin)
 plugins/vscode      visual-app-editor (vsix)     VS Code front end (TypeScript)
+plugins/vite        @devcentr/vae-vite    Standalone Vite plugin, CLI & SolidJS 2.0
+                                  Shadow-DOM overlay (no Dart/Flutter required)
 ----
 
 Dependency rule: `core` depends on nothing but `path`. `protocol` and the adapters depend on `core`. `service` depends on `core`, `protocol` and the bundled Dart adapter. Front ends depend only on `protocol` (plus `core` for the data classes). No front end imports an adapter.
@@ -141,6 +145,10 @@ See xref:protocol.adoc[] for the method list.
 | *Implemented, shares `react`*
 | Same parser and edits; `toolkits/react-native.kdl` selects the catalog. Preview rendering is planned (see <<preview>>).
 
+| `solid` (`adapters/solid`)
+| *Implemented*
+| SolidJS 2.0 / SolidStart / JSX adapter on the TypeScript compiler API (`typescript` 5.9) + `magic-string`. Parses Solid components (including anonymous default routes, `<Show>`, `<For>`, `<Switch>/<Match>`), injects dev-only `data-vae-source` locations, merges conflicting Tailwind classes, and edits attributes, text, inline styles, and nodes directly on disk. Runs as a stdio adapter (`node adapters/solid/dist/cli.js`) or in-process inside `@devcentr/vae-vite`.
+
 | Others
 | *Planned*
 | The adapter contract (`adapter/pages`, `adapter/applyEdit`, `adapter/loadToolkit` over stdio) is language-agnostic. Candidates: Vue/Svelte single-file components, Angular templates, Ionic (on top of React/Angular/Vue adapters plus an Ionic catalog), legacy Cordova/PhoneGap HTML apps (HTML adapter), Jetpack Compose and SwiftUI (Kotlin/Swift parsers), .NET MAUI XAML.
@@ -165,6 +173,10 @@ Adding an adapter means implementing `LanguageAdapter` in Dart, or speaking the 
 | VS Code (`plugins/vscode`)
 | *Implemented (first version)*
 | Our own extension: a tree view plus an Inspector webview (properties, toolbox, device switcher). Edits are applied as `WorkspaceEdit`s. It is also independent of other vendors' extensions. See xref:ide-plugins.adoc[].
+
+| Vite (`plugins/vite`)
+| *Implemented*
+| Standalone Vite dev-only plugin (`@devcentr/vae-vite`), `vae-vite` CLI, `DiskSyncEngine` (SHA-256 optimistic concurrency guard + file locks + undo/redo), and SolidJS 2.0 Shadow-DOM inspector overlay with WebMCP (`document.modelContext`). Works standalone with zero Dart/Flutter dependencies across SolidJS 2.0, SolidStart SSR, and React Vite apps. See xref:vite-solid.adoc[].
 |===
 
 === Publishing intent

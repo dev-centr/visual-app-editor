@@ -13,7 +13,7 @@
 
 <h1>Visual App Editor</h1>
 
-<p>An offline visual editor for app screens that edits your real source code. Flutter today, React and React Native next, with any widget library.</p>
+<p>An offline visual editor for app screens that edits your real source code. Flutter, SolidJS / SolidStart (standalone Vite overlay or headless service), and React / React Native, with any component library.</p>
 
 <p>
 <a href="https://docs.devcentr.org/visual-app-editor/"><strong>Explore the docs »</strong></a>
@@ -86,9 +86,11 @@ Panels: pages, toolbox, widget tree, canvas with a phone / tablet / desktop / we
 | `packages/service` | `vae_service`: headless editing service (`bin/vae_service.dart` on stdio) | implemented |
 | `adapters/dart` | Dart/Flutter adapter (`package:analyzer`) and bundled toolkit manifests | implemented |
 | `adapters/react` | React / React Native adapter (TypeScript compiler API, Node, pnpm) | first cut: parse, all edit ops, toolkits |
+| `adapters/solid` | SolidJS 2.0 / SolidStart / JSX adapter, source tagger, Tailwind merger | implemented |
 | `apps/desktop` | Flutter desktop app and installer scripts | implemented |
 | `plugins/intellij` | IntelliJ / Android Studio plugin (our own, standalone; Kotlin) | first version: tree, properties, toolbox, device switcher |
 | `plugins/vscode` | VS Code extension (our own, standalone; TypeScript) | first version: tree, inspector, device switcher |
+| `plugins/vite` | Standalone Vite plugin, `vae-vite` CLI & SolidJS 2.0 Shadow-DOM overlay | implemented |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -124,6 +126,15 @@ React adapter (Node 20+ and pnpm):
 cd adapters/react
 pnpm install
 pnpm test                            # builds dist/ and runs the tests
+```
+
+SolidJS adapter & standalone Vite plugin (`vae-vite`, Node 22.12+ and pnpm — no Dart/Flutter required):
+
+```sh
+cd adapters/solid && pnpm install && pnpm test
+cd ../../plugins/vite && pnpm install && pnpm test
+# Launch against the bundled SolidJS 2.0 playground or any local Vite project:
+pnpm playground
 ```
 
 Headless service: `dart run packages/service/bin/vae_service.dart` speaks the [protocol](docs/modules/ROOT/pages/protocol.adoc) on stdio.

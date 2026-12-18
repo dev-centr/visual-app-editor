@@ -49,9 +49,43 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  solid-vite:
+    name: SolidJS adapter & Vite plugin (Node/TS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: adapters/solid/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            adapters/solid/pnpm-lock.yaml
+            plugins/vite/pnpm-lock.yaml
+      - name: Install and test Solid adapter
+        working-directory: adapters/solid
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vae-solid-adapter-dist
+          path: adapters/solid/dist
+          if-no-files-found: error
+          retention-days: 3
+      - name: Install, build, typecheck, and unit-test Vite plugin
+        working-directory: plugins/vite
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm typecheck
+          pnpm test:unit
+
   test:
     name: Analyze and test (Dart/Flutter)
-    needs: node
+    needs: [node, solid-vite]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -66,13 +100,20 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # The service test drives the React adapter end to end (dist + runtime deps).
+      # The service test drives the React and Solid adapters end to end (dist + runtime deps).
       - uses: actions/download-artifact@v8
         with:
           name: vae-react-adapter-dist
           path: adapters/react/dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: vae-solid-adapter-dist
+          path: adapters/solid/dist
       - name: React adapter runtime dependencies
         working-directory: adapters/react
+        run: pnpm install --frozen-lockfile --prod
+      - name: Solid adapter runtime dependencies
+        working-directory: adapters/solid
         run: pnpm install --frozen-lockfile --prod
       - run: flutter pub get
       - run: flutter analyze

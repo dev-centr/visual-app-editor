@@ -6,6 +6,9 @@ Functional changes, newest first. Details: link:docs/modules/ROOT/pages/changelo
 |===
 | Date | Change
 
+| 2026-12-18
+| Added `@devcentr/vae-solid-adapter` (`adapters/solid`) and standalone `@devcentr/vae-vite` Vite plugin, CLI, and SolidJS 2.0 Shadow-DOM overlay (`plugins/vite`), with SHA-256 AI/IDE concurrency guards, SolidStart SSR parity, WebMCP tools, and `vae_service` routing. Details: link:docs/modules/ROOT/pages/vite-solid.adoc[Vite & SolidJS visual editor].
+
 | 2026-12-07
 | Integrated `app_essentials` (`UpdatesAndDiagnosticsSection`) into the desktop shell (`Settings — Updates & Diagnostics`), adding version/channel display, update checking, rotating diagnostics logs, redacted debug copy/export, and external log openers. Details: link:docs/modules/ROOT/pages/changelog.adoc[docs changelog].
 

@@ -100,6 +100,41 @@ void main() {
     await c.request(Methods.shutdown);
   }, skip: reactCli.existsSync() ? false : 'build adapters/react first (pnpm build)', timeout: const Timeout(Duration(minutes: 1)));
 
+  final solidCli = File(p.join('..', '..', 'adapters', 'solid', 'dist', 'cli.js')).absolute;
+  test('external Solid adapter over stdio (and coexists with React adapter)', () async {
+    final dir = Directory.systemTemp.createTempSync('vae_solid');
+    File(p.join(dir.path, 'package.json')).writeAsStringSync('{"name":"solid_demo","dependencies":{"solid-js":"^2.0.5"}}');
+    final comp = File(p.join(dir.path, 'src', 'CounterPage.tsx'))..createSync(recursive: true);
+    comp.writeAsStringSync(File(p.join('..', '..', 'adapters', 'solid', 'test', 'fixtures', 'CounterPage.tsx')).readAsStringSync());
+    final c = connectInProcess();
+    await c.request(Methods.initialize, {
+      'manifests': [File(p.join('..', '..', 'adapters', 'solid', 'toolkits', 'solid-dom.kdl')).readAsStringSync()],
+      'externalAdapters': [
+        if (reactCli.existsSync()) {'id': 'react', 'extensions': ['.tsx', '.jsx'], 'command': ['node', reactCli.path]},
+        {'id': 'solid', 'extensions': ['.tsx', '.jsx'], 'command': ['node', solidCli.path]},
+      ],
+    });
+    final open = await c.request(Methods.projectOpen, {'root': dir.path}) as Map;
+    expect([for (final x in open['pages'] as List) (x as Map)['name']], containsAll(['StatusBadge', 'CounterPage']));
+    final r = await c.request(Methods.documentEdit, {
+      'file': 'src/CounterPage.tsx',
+      'page': 'CounterPage',
+      'op': {'op': 'setText', 'path': [0], 'value': 'From Solid Service'},
+    }) as Map;
+    expect(r['source'], contains('From Solid Service'));
+    final kit = await c.request(Methods.toolkitLoad, {'id': 'solid-dom'}) as Map;
+    expect(kit['count'], greaterThan(10));
+    await expectLater(
+      c.request(Methods.documentEdit, {
+        'file': 'src/CounterPage.tsx',
+        'page': 'CounterPage',
+        'op': {'op': 'insertChild', 'path': <int>[], 'snippet': '<div>'},
+      }),
+      throwsA(isA<RpcException>()),
+    );
+    await c.request(Methods.shutdown);
+  }, skip: solidCli.existsSync() ? false : 'build adapters/solid first (pnpm build)', timeout: const Timeout(Duration(minutes: 1)));
+
   test('a failing adapter process surfaces adapterFailed, not an empty page list', () async {
     final dir = Directory.systemTemp.createTempSync('vae_bad');
     File(p.join(dir.path, 'package.json')).writeAsStringSync('{"name":"bad"}');

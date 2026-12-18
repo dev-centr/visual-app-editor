@@ -1,12 +1,13 @@
 = Visual App Editor
 :page-audience: Developer
 
-Visual App Editor is an offline visual editor for app screens: Flutter today, with React and React Native adapters coming.
-It edits the source files in your project directly, so hand-written code stays where you put it, and it can load widgets from Material, Cupertino, or third-party packages such as shadcn_ui, forui, fluent_ui and macos_ui.
+Visual App Editor is an offline visual editor for app screens: Flutter, SolidJS / SolidStart, and React.
+It edits the source files in your project directly, so hand-written code stays where you put it, and it can load widgets or components from Material, Cupertino, third-party packages such as shadcn_ui, forui, fluent_ui and macos_ui, or your own Vite + SolidJS/React components.
 
 image::screenshot.png[Visual App Editor editing the sample project: widget tree on the left, phone canvas in the middle, properties on the right]
 
 * xref:getting-started.adoc[] - install, open a project, make a first edit.
+* xref:vite-solid.adoc[] - standalone Vite plugin, `vae-vite` CLI, and SolidJS 2.0 Shadow-DOM overlay.
 * xref:spec.adoc[] - goals, architecture, file formats and roadmap.
 * xref:protocol.adoc[] - the JSON-RPC editing service and adapter protocol.
 * xref:toolkit-manifests.adoc[] - add a widget package to the toolbox.

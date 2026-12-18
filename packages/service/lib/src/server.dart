@@ -36,6 +36,12 @@ class EditorService {
   }
 
   LanguageAdapter? adapterFor(String file) {
+    final pref = project?.preferredJsxAdapter;
+    if (pref != null) {
+      for (final a in adapters) {
+        if (a.id == pref && a.handles(file)) return a;
+      }
+    }
     for (final a in adapters) {
       if (a.handles(file)) return a;
     }

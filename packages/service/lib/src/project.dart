@@ -7,12 +7,14 @@ import 'package:vae_core/vae_core.dart';
 /// A project folder opened by the service: config plus the source files
 /// that some adapter can edit, held in memory until saved.
 class Project {
-  Project._(this.root, this.name, this.config, this.kind);
+  Project._(this.root, this.name, this.config, this.kind, {this.preferredJsxAdapter});
 
   final String root;
   final String name;
   /// `flutter`, `node`, or `unknown`.
   final String kind;
+  /// Preferred adapter id for `.tsx`/`.jsx` files (`solid` or `react`), inferred from `package.json`.
+  final String? preferredJsxAdapter;
   ProjectConfig config;
   final Map<String, String> sources = {};
   final Set<String> dirty = {};
@@ -23,6 +25,7 @@ class Project {
     if (!Directory(root).existsSync()) throw FileSystemException('Folder not found', root);
     String name = p.basename(root);
     String kind = 'unknown';
+    String? preferredJsxAdapter;
     final pubspec = File(p.join(root, 'pubspec.yaml'));
     final pkg = File(p.join(root, 'package.json'));
     if (pubspec.existsSync()) {
@@ -32,7 +35,21 @@ class Project {
     } else if (pkg.existsSync()) {
       kind = 'node';
       final j = jsonDecode(pkg.readAsStringSync());
-      if (j is Map && j['name'] is String) name = j['name'] as String;
+      if (j is Map) {
+        if (j['name'] is String) name = j['name'] as String;
+        final deps = <String, Object?>{
+          if (j['dependencies'] is Map) ...(j['dependencies'] as Map).cast<String, Object?>(),
+          if (j['devDependencies'] is Map) ...(j['devDependencies'] as Map).cast<String, Object?>(),
+        };
+        if (deps.containsKey('solid-js') ||
+            deps.containsKey('@solidjs/web') ||
+            deps.containsKey('@solidjs/start') ||
+            deps.containsKey('@solidjs/vite-plugin')) {
+          preferredJsxAdapter = 'solid';
+        } else {
+          preferredJsxAdapter = 'react';
+        }
+      }
     } else {
       throw FileSystemException('Not a project (no pubspec.yaml or package.json)', root);
     }
@@ -42,7 +59,7 @@ class Project {
       cfgFile = File(p.join(root, legacy));
     }
     final cfg = cfgFile.existsSync() ? ProjectConfig.parse(cfgFile.readAsStringSync()) : ProjectConfig();
-    final proj = Project._(root, name, cfg, kind);
+    final proj = Project._(root, name, cfg, kind, preferredJsxAdapter: preferredJsxAdapter);
     proj._scan(editable);
     return proj;
   }

@@ -1,5 +1,6 @@
 * xref:index.adoc[Visual App Editor]
 ** xref:getting-started.adoc[Getting started]
+** xref:vite-solid.adoc[Vite & SolidJS visual editor]
 ** xref:spec.adoc[Architecture and roadmap]
 ** xref:protocol.adoc[Service protocol]
 ** xref:ide-plugins.adoc[IDE plugins]

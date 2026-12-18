@@ -6,6 +6,16 @@ Functional changes to Visual App Editor, newest first.
 
 image::screenshot.png[Visual App Editor editor]
 
+== 2026-12-18
+
+Added standalone Vite plugin, CLI, and SolidJS 2.0 adapter (`@devcentr/vae-vite` and `@devcentr/vae-solid-adapter`).
+
+=== Vite plugin & SolidJS 2.0 visual editor
+
+* Added `adapters/solid` (`@devcentr/vae-solid-adapter`): TypeScript compiler API parser/patcher for SolidJS 2.0, SolidStart, and JSX/TSX, dev-only `data-vae-source` source tagger, conflict-aware Tailwind class merger, inline style editor, and project component scanner.
+* Added `plugins/vite` (`@devcentr/vae-vite`): zero-production-footprint Vite plugin (`apply: 'serve'`), standalone `vae-vite` CLI (`dev`, `init`, `inspect`), `DiskSyncEngine` (per-file async lock, SHA-256 concurrency conflict guard, external watcher sync, undo/redo), and SolidJS 2.0 Shadow-DOM inspector overlay with mandatory WebMCP (`document.modelContext`) tools.
+* Added `solid` adapter detection in `vae_service` (`Project.preferredJsxAdapter`) and CI coverage. Details: xref:vite-solid.adoc[Vite & SolidJS visual editor].
+
 == 2026-12-07
 
 Integrated `app_essentials` (`UpdatesAndDiagnosticsSection`) into the desktop shell.

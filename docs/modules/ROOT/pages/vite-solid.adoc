@@ -1,0 +1,76 @@
+= Vite & SolidJS Visual Editor
+:page-audience: Developer
+:toc:
+
+The Vite plugin (`@devcentr/vae-vite`) and SolidJS AST adapter (`@devcentr/vae-solid-adapter`) bring Visual App Editor's local-first, source-truth workflow directly into any **SolidJS 2.0**, **SolidStart**, **Solid 1.x**, or **React** Vite project—with no Dart or Flutter SDK required.
+
+Instead of handing layout authority to an iframe CMS or proprietary JSON schema, the Vite plugin instruments JSX elements in dev mode, mounts an isolated SolidJS 2.0 Shadow-DOM inspector overlay over your running app, and writes surgical TypeScript AST edits straight back to `.tsx`/`.jsx` files on disk.
+
+image::vite-solid-architecture.svg["Bi-directional source editing flow between the Shadow-DOM SolidJS 2.0 overlay, Vite plugin DiskSyncEngine, TypeScript AST adapter, and .tsx files on disk"]
+
+== Why it stays source-first
+
+* **Single source of truth:** `.tsx`/`.jsx` files on disk hold all markup, reactive signals, and styling. Vite HMR updates the running DOM immediately after every visual edit.
+* **Zero production footprint:** The plugin sets `apply: 'serve'`, so `vite build` emits zero `data-vae-source` attributes and zero overlay code.
+* **SolidJS & SolidStart unified:** Works identically for client-rendered SPAs (`index.html`) and streaming SSR apps (`@solidjs/vite-plugin` `start: true, ssr: true`), tagging both client and SSR transforms identically to preserve hydration parity.
+* **Isolated Shadow-DOM UI:** The overlay renders inside an open `ShadowRoot` (`<vae-visual-editor-host data-vae-ignore="true">`) with self-contained CSS so app styles never collide with the editor.
+
+== Quick start
+
+=== Option A: Standalone CLI (`vae-vite`)
+
+Run the visual editor against any existing Vite + SolidJS or React project without editing its config:
+
+[source,sh]
+----
+vae-vite dev ./my-solid-app --port 5173
+vae-vite inspect ./my-solid-app/src/App.tsx --json
+vae-vite init ./my-solid-app
+----
+
+=== Option B: Vite plugin in `vite.config.ts`
+
+[source,ts]
+----
+import { defineConfig } from 'vite';
+import solidPlugin from '@solidjs/vite-plugin';
+import vaeVisualEditor from '@devcentr/vae-vite';
+
+export default defineConfig({
+  plugins: [
+    vaeVisualEditor(),
+    solidPlugin(),
+  ],
+});
+----
+
+For **SolidStart / SSR mode**, keep `vaeVisualEditor()` before `solidPlugin({ start: true, ssr: true })`:
+
+[source,ts]
+----
+export default defineConfig({
+  plugins: [
+    vaeVisualEditor(),
+    solidPlugin({ start: true, ssr: true }),
+  ],
+});
+----
+
+Toggle Edit Mode anytime with *Alt+Shift+V* or the floating command dock.
+
+== Working alongside AI agents and IDEs
+
+`DiskSyncEngine` protects concurrent workflows where an AI coding agent, your IDE, and the browser visual inspector edit the same repo simultaneously:
+
+* **Per-file async mutex:** Overlapping visual edits serialize cleanly per file.
+* **SHA-256 optimistic concurrency guard:** Every inspect call records the disk hash. If an IDE or AI agent modified the file before a visual edit lands, the patch is rejected with `conflict: true` and an in-panel reload prompt instead of silently overwriting external work.
+* **Live external watcher sync:** File changes from outside the overlay emit `vae:external-change` over Vite's HMR WebSocket so the inspector refreshes automatically.
+
+== Agent-operable overlay (WebMCP)
+
+When the browser exposes `document.modelContext`, the overlay registers WebMCP tools automatically (`vae_get_state`, `vae_list_elements`, `vae_select_element`, `vae_apply_edit`).
+Agent edits carry `provenance: 'agent'`, and destructive operations (`removeNode`, `replaceSource`) pause for explicit human confirmation in the overlay modal.
+
+== Using the Solid adapter with `vae_service`
+
+`vae_service` also recognizes SolidJS projects (`solid-js`, `@solidjs/web`, `@solidjs/start`, or `@solidjs/vite-plugin` in `package.json`) and routes `.tsx`/`.jsx` edits to `@devcentr/vae-solid-adapter` (`node adapters/solid/dist/cli.js`) when registered via `initialize.externalAdapters`.

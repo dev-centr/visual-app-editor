@@ -1,0 +1,66 @@
+{
+  "name": "@devcentr/vae-vite",
+  "version": "0.1.1",
+  "description": "Standalone Vite visual editor plugin, CLI, and SolidJS 2.0 Shadow-DOM overlay for direct .tsx/.jsx disk editing.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "vae-vite": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./overlay": {
+      "import": "./dist/overlay.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build:node": "tsc -p tsconfig.json",
+    "build:overlay": "vite build -c vite.overlay.config.ts",
+    "build": "pnpm build:node && pnpm build:overlay",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.overlay.json --noEmit",
+    "test:unit": "vitest run test/unit",
+    "test:e2e": "vitest run test/e2e",
+    "test": "pnpm build && pnpm typecheck && vitest run",
+    "playground": "vite playground"
+  },
+  "peerDependencies": {
+    "vite": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@devcentr/vae-solid-adapter": "file:../../adapters/solid"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.5",
+    "@types/node": "^22.20.5",
+    "playwright": "^1.66.1",
+    "solid-js": "^2.0.5",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "@parcel/watcher"
+    ]
+  }
+}

@@ -27,6 +27,9 @@
 **/build/
 **/dist/
 **/node_modules/
+**/.vite/
+**/playwright-report/
+**/test-results/
 **/.dart_tool/
 **/.gradle/
 **/out/

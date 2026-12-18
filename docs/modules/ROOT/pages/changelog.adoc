@@ -1,5 +1,6 @@
 = Changelog
 :page-audience: Developer
+:changelog-scope: component
 :toclevels: 3
 
 Functional changes to Visual App Editor, newest first.

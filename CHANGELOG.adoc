@@ -1,29 +1,3 @@
 = Changelog
 
-Functional changes, newest first. Details: link:docs/modules/ROOT/pages/changelog.adoc[docs changelog].
-
-[cols="1,3"]
-|===
-| Date | Change
-
-| 2026-12-18
-| Added `@devcentr/vae-solid-adapter` (`adapters/solid`) and standalone `@devcentr/vae-vite` Vite plugin, CLI, and SolidJS 2.0 Shadow-DOM overlay (`plugins/vite`), with SHA-256 AI/IDE concurrency guards, SolidStart SSR parity, WebMCP tools, and `vae_service` routing. Details: link:docs/modules/ROOT/pages/vite-solid.adoc[Vite & SolidJS visual editor].
-
-| 2026-12-07
-| Integrated `app_essentials` (`UpdatesAndDiagnosticsSection`) into the desktop shell (`Settings — Updates & Diagnostics`), adding version/channel display, update checking, rotating diagnostics logs, redacted debug copy/export, and external log openers. Details: link:docs/modules/ROOT/pages/changelog.adoc[docs changelog].
-
-| 2026-12-06
-| *Release 0.1.1*: project typography preference and typeface catalog; CI Flutter pin for `analyzer ^9`; changelog and version bump for installers and IDE plugins. Details: link:docs/modules/ROOT/pages/changelog.adoc[docs changelog].
-
-| 2026-10-20
-| *First public release 0.1.0*: https://github.com/dev-centr/visual-app-editor/releases/tag/v0.1.0[GitHub Release v0.1.0] with Windows x64/arm64, Linux x64/arm64 and macOS arm64 installers, the IntelliJ plugin zip and the VS Code `.vsix`. The VS Code extension is on the https://marketplace.visualstudio.com/items?itemName=devcentr.visual-app-editor[Visual Studio Marketplace]. Rolling releases `v0` and `v0.1` track the latest 0.x and 0.1.x.
-
-| 2026-10-20
-| IntelliJ IDEA / Android Studio plugin and VS Code extension (install from file): widget tree, properties, toolbox and device switcher, with undoable edits through the service. New `document/sync` protocol method. Adapter process failures are now reported (`-32040`) instead of showing no pages. Empty property fields no longer show type names such as `Color`.
-
-| 2026-10-16
-| Renamed from Widget Bench to *Visual App Editor* (repository `dev-centr/visual-app-editor`, project file `visual_app_editor.sdl`; `widget_bench.sdl` still read). Split into a framework-neutral core, a headless JSON-RPC editing service, Dart and React/React Native language adapters, and the desktop app as a service client; device mode switcher (phone / tablet / desktop / web).
-
-| 2026-10-14
-| First editor build: open a Flutter project and edit pages visually with source round-trip; toolbox generated from Material, Cupertino and third-party packages; in-process preview; `flutter run` with hot reload on save; installer scripts for Windows, Linux and macOS.
-|===
+The canonical changelog is published on the Dev-Centr docs hub at https://docs.devcentr.org/visual-app-editor/changelog/ (source: `docs/modules/ROOT/pages/changelog.adoc`).

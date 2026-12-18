@@ -202,7 +202,7 @@ Full roadmap: [architecture and roadmap](docs/modules/ROOT/pages/spec.adoc#roadm
 
 ## Contributing
 
-Issues and pull requests are welcome. Run `flutter analyze` at the root, `dart test` in each package, `flutter test` in `apps/desktop`, `pnpm test` in `adapters/react` and `plugins/vscode`, and `./gradlew test` in `plugins/intellij` before opening a pull request, and add a changelog line in `CHANGELOG.adoc` for functional changes.
+Issues and pull requests are welcome. Run `flutter analyze` at the root, `dart test` in each package, `flutter test` in `apps/desktop`, `pnpm test` in `adapters/react` and `plugins/vscode`, and `./gradlew test` in `plugins/intellij` before opening a pull request, and add a changelog entry in `docs/modules/ROOT/pages/changelog.adoc` for functional changes.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:vae_core/vae_core.dart';
 import 'package:vae_protocol/vae_protocol.dart';
 import 'package:vae_service/vae_service.dart';
 
 import '../preview/live_runner.dart';
 import '../version.dart';
+import 'recent_projects.dart';
 
 enum LeftPanel { pages, toolbox, tree, theme, toolkits }
 
@@ -15,9 +17,10 @@ enum CenterView { canvas, code, split }
 
 /// Project as seen by this front end (mirrors service state).
 class ProjectView {
-  ProjectView(this.name, this.root, this.config);
+  ProjectView(this.name, this.root, this.config, {this.kind = 'flutter'});
   final String name;
   final String root;
+  final String kind;
   ProjectConfig config;
   List<({String file, PageInfo page})> pages = [];
 }
@@ -39,11 +42,15 @@ class ToolkitEntry {
 /// through the editor protocol to the headless service (in-process by
 /// default, or an external `vae_service` when VAE_SERVICE is set).
 class EditorState extends ChangeNotifier {
-  EditorState({RpcPeer? peer}) : _peer = peer;
+  EditorState({RpcPeer? peer, RecentProjectsStore? recentStore})
+      : _peer = peer,
+        _recentStore = recentStore ?? RecentProjectsStore();
 
   RpcPeer? _peer;
   RpcPeer get peer => _peer!;
+  final RecentProjectsStore _recentStore;
   Process? _serviceProcess;
+  StreamSubscription<({String method, Map<String, Object?> params})>? _notifSub;
 
   final LiveRunner live = LiveRunner();
   final List<String> liveLog = [];
@@ -51,6 +58,7 @@ class EditorState extends ChangeNotifier {
   StreamSubscription<String>? _liveSub;
 
   ProjectView? project;
+  List<RecentProjectEntry> recentProjects = [];
   String? file;
   String? pageName;
   PageInfo? page;
@@ -61,35 +69,110 @@ class EditorState extends ChangeNotifier {
   LeftPanel left = LeftPanel.tree;
   CenterView center = CenterView.canvas;
   double zoom = 0.8;
+  bool deviceRotated = false;
+  bool _autoFitPending = false;
   String status = 'Ready';
   String? error;
+
+  // Loading & async activity flags
+  bool isInitializing = false;
+  bool isInitialized = false;
+  bool isOpeningProject = false;
+  String? openingProjectName;
+  String? loadingStage;
+  bool isSwitchingPage = false;
+  bool isSaving = false;
+  bool isRunningPubGet = false;
+  bool isLiveStarting = false;
+  final Set<String> loadingToolkits = {};
+
   final Set<String> dirty = {};
   final List<String> _undo = [];
   final List<String> _redo = [];
 
+  bool get isBusy =>
+      isInitializing || isOpeningProject || isSwitchingPage || isSaving || isRunningPubGet || loadingToolkits.isNotEmpty;
+
+  bool get hasAutoFitPending => _autoFitPending;
+  void clearAutoFitPending() => _autoFitPending = false;
+  void requestAutoFit() {
+    _autoFitPending = true;
+    notifyListeners();
+  }
+
   TreeNode? get selected => (page?.root == null || selectedPath == null) ? null : page!.root!.find(selectedPath!);
-  DevicePreset get device => DevicePresets.byId(project?.config.device ?? 'phone');
+
+  DevicePreset get device {
+    final base = DevicePresets.byId(project?.config.device ?? 'phone');
+    if (deviceRotated && (base.mode == DeviceMode.phone || base.mode == DeviceMode.tablet)) {
+      return DevicePreset(
+        '${base.id}-rotated',
+        '${base.label} (landscape)',
+        base.mode,
+        base.height,
+        base.width,
+        frame: base.frame,
+        safeTop: 0,
+        safeBottom: 0,
+      );
+    }
+    return base;
+  }
+
+  bool get canRotateDevice {
+    final mode = DevicePresets.byId(project?.config.device ?? 'phone').mode;
+    return mode == DeviceMode.phone || mode == DeviceMode.tablet;
+  }
+
+  void toggleDeviceRotation() {
+    if (!canRotateDevice) return;
+    deviceRotated = !deviceRotated;
+    _autoFitPending = true;
+    notifyListeners();
+  }
 
   Future<void> init() async {
-    if (_peer == null) {
-      final cmd = Platform.environment['VAE_SERVICE'];
-      if (cmd != null && cmd.isNotEmpty) {
-        final parts = cmd.split(' ');
-        final p = await Process.start(parts.first, parts.skip(1).toList(), runInShell: true);
-        _serviceProcess = p;
-        _peer = RpcPeer(p.stdout.transform(const MessageDecoder()), (m) => p.stdin.add(encodeMessage(m)));
-      } else {
-        _peer = connectInProcess();
+    if (isInitialized || isInitializing) return;
+    isInitializing = true;
+    notifyListeners();
+    try {
+      recentProjects = await _recentStore.load();
+      if (_peer == null) {
+        final cmd = Platform.environment['VAE_SERVICE'];
+        if (cmd != null && cmd.isNotEmpty) {
+          final parts = cmd.split(' ');
+          final proc = await Process.start(parts.first, parts.skip(1).toList(), runInShell: true);
+          _serviceProcess = proc;
+          _peer = RpcPeer(proc.stdout.transform(const MessageDecoder()), (m) => proc.stdin.add(encodeMessage(m)));
+        } else {
+          _peer = connectInProcess();
+        }
       }
+      _notifSub ??= peer.notifications.listen((n) {
+        if (n.method == Methods.logMessage) {
+          log.add('${n.params['message']}');
+          notifyListeners();
+        }
+      });
+      await peer.request(Methods.initialize, {'clientInfo': {'name': 'visual_app_editor', 'version': kVersion}});
+      await _refreshToolkits();
+      isInitialized = true;
+    } catch (e) {
+      error = 'Failed to initialize editor service: $e';
+    } finally {
+      isInitializing = false;
+      notifyListeners();
     }
-    peer.notifications.listen((n) {
-      if (n.method == Methods.logMessage) {
-        log.add('${n.params['message']}');
-        notifyListeners();
-      }
-    });
-    await peer.request(Methods.initialize, {'clientInfo': {'name': 'visual_app_editor', 'version': kVersion}});
-    await _refreshToolkits();
+  }
+
+  Future<void> removeRecent(String path) async {
+    recentProjects = await _recentStore.remove(recentProjects, path);
+    notifyListeners();
+  }
+
+  void clearError() {
+    if (error == null) return;
+    error = null;
     notifyListeners();
   }
 
@@ -116,23 +199,87 @@ class EditorState extends ChangeNotifier {
       );
 
   Future<void> openProject(String root) async {
-    final r = await _call<Map>(Methods.projectOpen, {'root': root});
-    if (r == null) return;
-    project = ProjectView(r['name'] as String, root, _cfg(r['config'] as Map));
+    final trimmed = root.trim();
+    if (trimmed.isEmpty) return;
+    if (!isInitialized) {
+      await init();
+      if (!isInitialized) return;
+    }
+
+    isOpeningProject = true;
+    openingProjectName = p.basename(trimmed);
+    loadingStage = 'Scanning project files…';
+    status = 'Opening $openingProjectName…';
+    error = null;
+    notifyListeners();
+
+    // Yield a frame so content-slot skeletons paint immediately before AST work.
+    await Future<void>.delayed(Duration.zero);
+
+    try {
+      final r = await _call<Map>(Methods.projectOpen, {'root': trimmed});
+      if (r == null) {
+        status = 'Could not open $openingProjectName';
+        return;
+      }
+
+      loadingStage = 'Loading toolkits…';
+      notifyListeners();
+
+      final kind = (r['kind'] as String?) ?? detectProjectKind(trimmed).kind;
+      final name = r['name'] as String;
+      project = ProjectView(name, trimmed, _cfg(r['config'] as Map), kind: kind);
+      deviceRotated = false;
+      dirty.clear();
+      _undo.clear();
+      _redo.clear();
+      await _refreshPages(r['pages'] as List);
+      await _refreshToolkits();
+
+      final pages = project!.pages;
+      if (pages.isNotEmpty) {
+        loadingStage = 'Parsing ${pages.first.page.name}…';
+        notifyListeners();
+        await selectPage(pages.first.file, pages.first.page.name, showSkeleton: false);
+      } else {
+        file = null;
+        pageName = null;
+        page = null;
+        source = '';
+      }
+
+      recentProjects = await _recentStore.record(
+        recentProjects,
+        path: trimmed,
+        name: name,
+        kind: kind,
+      );
+      _autoFitPending = true;
+      status = 'Opened ${project!.name}: ${pages.length} page(s), ${palette.length} widget constructors';
+    } finally {
+      isOpeningProject = false;
+      openingProjectName = null;
+      loadingStage = null;
+      notifyListeners();
+    }
+  }
+
+  void closeProject() {
+    if (live.running) {
+      live.stop();
+      isLiveStarting = false;
+    }
+    project = null;
+    file = null;
+    pageName = null;
+    page = null;
+    source = '';
+    selectedPath = null;
     dirty.clear();
     _undo.clear();
     _redo.clear();
-    await _refreshPages(r['pages'] as List);
-    await _refreshToolkits();
-    final pages = project!.pages;
-    if (pages.isNotEmpty) {
-      await selectPage(pages.first.file, pages.first.page.name);
-    } else {
-      file = null;
-      pageName = null;
-      page = null;
-    }
-    status = 'Opened ${project!.name}: ${pages.length} page(s), ${palette.length} widget constructors';
+    error = null;
+    status = 'Ready';
     notifyListeners();
   }
 
@@ -149,12 +296,26 @@ class EditorState extends ChangeNotifier {
     palette = [for (final w in await _call<List>(Methods.toolkitPalette) ?? const []) WidgetSpec.fromJson((w as Map).cast())];
   }
 
-  Future<void> selectPage(String f, String name) async {
+  Future<void> selectPage(String f, String name, {bool showSkeleton = true}) async {
     file = f;
     pageName = name;
     selectedPath = const [0];
-    await _reloadDocument();
-    notifyListeners();
+    if (showSkeleton) {
+      isSwitchingPage = true;
+      loadingStage = 'Loading $name…';
+      notifyListeners();
+      await Future<void>.delayed(Duration.zero);
+    }
+    try {
+      await _reloadDocument();
+      status = 'Viewing $name';
+    } finally {
+      if (showSkeleton) {
+        isSwitchingPage = false;
+        loadingStage = null;
+      }
+      notifyListeners();
+    }
   }
 
   Future<void> _reloadDocument() async {
@@ -186,14 +347,20 @@ class EditorState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _setConfig(Map<String, Object?> p) async {
-    final r = await _call<Map>(Methods.projectSetConfig, p);
+  Future<void> _setConfig(Map<String, Object?> patch) async {
+    final r = await _call<Map>(Methods.projectSetConfig, patch);
     if (r != null) project!.config = _cfg(r);
     notifyListeners();
   }
 
-  Future<void> setDevice(String id) => _setConfig({'device': id});
-  Future<void> setTheme({int? seed, bool? dark}) => _setConfig({if (seed != null) 'seedColor': seed, if (dark != null) 'dark': dark});
+  Future<void> setDevice(String id) {
+    deviceRotated = false;
+    _autoFitPending = true;
+    return _setConfig({'device': id});
+  }
+
+  Future<void> setTheme({int? seed, bool? dark}) =>
+      _setConfig({if (seed != null) 'seedColor': seed, if (dark != null) 'dark': dark});
 
   Future<void> setTypography({String? fontPreference, String? uiSansFace, String? uiMonoFace}) {
     final patch = <String, Object?>{};
@@ -270,7 +437,8 @@ class EditorState extends ChangeNotifier {
     await edit('Set ${n.type} argument', SetPositional(n.path, index, value));
   }
 
-  Future<void> insert(WidgetSpec spec, {TreeNode? target}) => insertSnippet(spec.snippet(), target: target, label: 'Insert ${spec.invocation}');
+  Future<void> insert(WidgetSpec spec, {TreeNode? target}) =>
+      insertSnippet(spec.snippet(), target: target, label: 'Insert ${spec.invocation}');
 
   static const _singleChild = {
     'Container', 'Padding', 'Center', 'Align', 'SizedBox', 'Card', 'Expanded', 'Flexible', 'SingleChildScrollView',
@@ -310,7 +478,7 @@ class EditorState extends ChangeNotifier {
 
   Future<void> removeSelected() async {
     final n = selected;
-    if (n == null) return;
+    if (n == null || n.path.length <= 1) return;
     await edit('Delete ${n.type}', RemoveNode(n.path));
   }
 
@@ -328,26 +496,33 @@ class EditorState extends ChangeNotifier {
 
   Future<void> moveSelected(int delta) async {
     final n = selected;
-    if (n == null) return;
+    if (n == null || n.path.length <= 1) return;
     if (await edit('Move ${n.type}', MoveInList(n.path, delta))) {
-      final p = [...n.path];
-      p[p.length - 1] = p.last + delta;
-      selectedPath = p;
+      final path = [...n.path];
+      path[path.length - 1] = path.last + delta;
+      selectedPath = path;
       if (selected == null) selectedPath = n.path;
       notifyListeners();
     }
   }
 
-  Future<void> replaceCode(String text) => edit('Edit code', ReplaceSource(text));
+  Future<bool> replaceCode(String text) => edit('Edit code', ReplaceSource(text));
 
   Future<void> save() async {
-    if (project == null) return;
-    final r = await _call<Map>(Methods.documentSave, {});
-    if (r == null) return;
-    status = 'Saved ${(r['saved'] as List).length} file(s)';
-    dirty.clear();
-    if (live.running) live.hotReload();
+    if (project == null || isSaving || dirty.isEmpty) return;
+    isSaving = true;
+    status = 'Saving…';
     notifyListeners();
+    try {
+      final r = await _call<Map>(Methods.documentSave, {});
+      if (r == null) return;
+      status = 'Saved ${(r['saved'] as List).length} file(s)';
+      dirty.clear();
+      if (live.running) live.hotReload();
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 
   Future<void> addPage(String className) async {
@@ -360,40 +535,74 @@ class EditorState extends ChangeNotifier {
   }
 
   Future<void> toggleToolkit(String id, bool on) async {
-    await _call(on ? Methods.toolkitLoad : Methods.toolkitUnload, {'id': id});
-    await _refreshToolkits();
+    if (loadingToolkits.contains(id)) return;
+    loadingToolkits.add(id);
+    status = on ? 'Loading toolkit $id…' : 'Unloading toolkit $id…';
     notifyListeners();
+    try {
+      await _call(on ? Methods.toolkitLoad : Methods.toolkitUnload, {'id': id});
+      await _refreshToolkits();
+      status = on ? 'Loaded toolkit $id' : 'Unloaded toolkit $id';
+    } finally {
+      loadingToolkits.remove(id);
+      notifyListeners();
+    }
   }
 
   Future<void> toggleLive() async {
-    final p = project;
-    if (p == null) return;
+    final proj = project;
+    if (proj == null) return;
     if (live.running) {
+      isLiveStarting = false;
       await live.stop();
-    } else {
+      status = 'Live preview stopped';
+      notifyListeners();
+      return;
+    }
+    isLiveStarting = true;
+    liveLog.clear();
+    status = 'Starting live preview…';
+    notifyListeners();
+    try {
       _liveSub ??= live.log.listen((l) {
         liveLog.add(l);
         if (liveLog.length > 400) liveLog.removeAt(0);
+        if (isLiveStarting && (l.contains('VM Service') || l.contains('Flutter run key commands') || l.contains('exited'))) {
+          isLiveStarting = false;
+        }
+        if (l.contains('exited')) {
+          isLiveStarting = false;
+        }
         notifyListeners();
       });
-      await live.start(p.root);
+      await live.start(proj.root);
+    } catch (e) {
+      isLiveStarting = false;
+      error = 'Could not start live runner: $e';
     }
     notifyListeners();
   }
 
   Future<void> pubGet() async {
-    final p = project;
-    if (p == null) return;
-    status = 'Running flutter pub get...';
+    final proj = project;
+    if (proj == null || isRunningPubGet) return;
+    isRunningPubGet = true;
+    status = 'Running flutter pub get…';
     notifyListeners();
-    final r = await Process.run('flutter', ['pub', 'get'], workingDirectory: p.root, runInShell: true);
-    status = r.exitCode == 0 ? 'pub get done' : 'pub get failed';
-    if (r.exitCode != 0) error = '${r.stderr}';
-    await openProject(p.root);
+    try {
+      final r = await Process.run('flutter', ['pub', 'get'], workingDirectory: proj.root, runInShell: true);
+      status = r.exitCode == 0 ? 'pub get done' : 'pub get failed';
+      if (r.exitCode != 0) error = '${r.stderr}';
+      await openProject(proj.root);
+    } finally {
+      isRunningPubGet = false;
+      notifyListeners();
+    }
   }
 
   @override
   void dispose() {
+    _notifSub?.cancel();
     _liveSub?.cancel();
     live.stop();
     _peer?.request(Methods.shutdown).ignore();

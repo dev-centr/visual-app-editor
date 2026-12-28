@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -20,14 +21,18 @@ Future<void> main(List<String> args) async {
   }
   WidgetsFlutterBinding.ensureInitialized();
   final state = EditorState();
-  await state.init();
   final essentials = createVaeEssentialsController(state);
   final shotIdx = args.indexOf('--screenshot');
   final shotPath = shotIdx >= 0 && shotIdx + 1 < args.length ? args[shotIdx + 1] : null;
-  final path = [for (var i = 0; i < args.length; i++) if (!args[i].startsWith('--') && (i == 0 || args[i - 1] != '--screenshot')) args[i]].firstOrNull;
-  if (path != null) await state.openProject(path);
-  runApp(RepaintBoundary(key: _shotKey, child: VisualAppEditorApp(state, essentials: essentials)));
+  final path = [
+    for (var i = 0; i < args.length; i++)
+      if (!args[i].startsWith('--') && (i == 0 || args[i - 1] != '--screenshot')) args[i],
+  ].firstOrNull;
+
   if (shotPath != null) {
+    await state.init();
+    if (path != null) await state.openProject(path);
+    runApp(RepaintBoundary(key: _shotKey, child: VisualAppEditorApp(state, essentials: essentials)));
     // Debug aid: render the window to a PNG once it settles, then quit.
     await Future<void>.delayed(const Duration(seconds: 4));
     final boundary = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -36,12 +41,29 @@ Future<void> main(List<String> args) async {
     File(shotPath).writeAsBytesSync(bytes!.buffer.asUint8List());
     exit(0);
   }
+
+  // Render chrome immediately; initialize service and optional CLI project asynchronously.
+  runApp(RepaintBoundary(key: _shotKey, child: VisualAppEditorApp(state, essentials: essentials)));
+  unawaited(() async {
+    await state.init();
+    if (path != null) await state.openProject(path);
+  }());
 }
 
 class VisualAppEditorApp extends StatelessWidget {
-  const VisualAppEditorApp(this.state, {this.essentials, super.key});
+  const VisualAppEditorApp(
+    this.state, {
+    this.essentials,
+    this.pickDirectory,
+    this.staticLoadingPreview = false,
+    super.key,
+  });
+
   final EditorState state;
   final AppEssentialsController? essentials;
+  final DirectoryPicker? pickDirectory;
+  final bool staticLoadingPreview;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Visual App Editor',
@@ -52,6 +74,10 @@ class VisualAppEditorApp extends StatelessWidget {
                 controller: essentials ?? createVaeEssentialsController(state),
               ),
         },
-        home: EditorShell(state),
+        home: EditorShell(
+          state,
+          pickDirectory: pickDirectory,
+          staticLoadingPreview: staticLoadingPreview,
+        ),
       );
 }

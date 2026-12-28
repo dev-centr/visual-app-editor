@@ -296,12 +296,25 @@ class _SelectableState extends State<_Selectable> {
             if (widget.selected)
               Positioned(
                 left: 0,
-                top: -16,
+                top: (widget.label == 'Scaffold' || widget.label == 'AppBar') ? 0 : -17,
                 child: IgnorePointer(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    color: color,
-                    child: Text(widget.label, style: const TextStyle(fontSize: 10, color: Colors.white, decoration: TextDecoration.none)),
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: (widget.label == 'Scaffold' || widget.label == 'AppBar')
+                          ? const BorderRadius.only(bottomRight: Radius.circular(4))
+                          : const BorderRadius.vertical(top: Radius.circular(3)),
+                    ),
+                    child: Text(
+                      widget.label,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0A1426),
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
                   ),
                 ),
               ),

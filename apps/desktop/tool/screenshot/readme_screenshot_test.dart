@@ -22,41 +22,49 @@ Future<void> _font(String family, String file) async {
 
 void main() {
   testWidgets('readme screenshot', (tester) async {
-    await tester.runAsync(() async {
-      await _font('Roboto', 'Roboto-Regular.ttf');
-      await _font('Roboto', 'Roboto-Medium.ttf');
-      await _font('Roboto', 'Roboto-Bold.ttf');
-      await _font('MaterialIcons', 'MaterialIcons-Regular.otf');
-      final consolas = File(r'C:\Windows\Fonts\consola.ttf');
-      if (consolas.existsSync()) {
-        await (FontLoader('Consolas')..addFont(Future.value(ByteData.sublistView(consolas.readAsBytesSync())))).load();
+    final prevDisableShadows = debugDisableShadows;
+    debugDisableShadows = false;
+    try {
+      await tester.runAsync(() async {
+        await _font('Roboto', 'Roboto-Regular.ttf');
+        await _font('Roboto', 'Roboto-Medium.ttf');
+        await _font('Roboto', 'Roboto-Bold.ttf');
+        await _font('MaterialIcons', 'MaterialIcons-Regular.otf');
+        final consolas = File(r'C:\Windows\Fonts\consola.ttf');
+        if (consolas.existsSync()) {
+          await (FontLoader('Consolas')..addFont(Future.value(ByteData.sublistView(consolas.readAsBytesSync())))).load();
+        }
+      });
+      final tmp = Directory.systemTemp.createTempSync('wbshot');
+      for (final f in Directory('assets/sample_app').listSync(recursive: true).whereType<File>()) {
+        final out = File(p.join(tmp.path, p.relative(f.path, from: 'assets/sample_app')));
+        out.parent.createSync(recursive: true);
+        f.copySync(out.path);
       }
-    });
-    final tmp = Directory.systemTemp.createTempSync('wbshot');
-    for (final f in Directory('assets/sample_app').listSync(recursive: true).whereType<File>()) {
-      final out = File(p.join(tmp.path, p.relative(f.path, from: 'assets/sample_app')));
-      out.parent.createSync(recursive: true);
-      f.copySync(out.path);
+      tester.view.physicalSize = const Size(1600, 940);
+      tester.view.devicePixelRatio = 1;
+      final s = EditorState();
+      await tester.runAsync(() async {
+        await s.init();
+        await s.openProject(tmp.path);
+      });
+      s.selectedPath = [0, 1, 0];
+      s.clearAutoFitPending();
+      s.setZoom(0.78);
+      final key = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(key: key, child: VisualAppEditorApp(s, staticLoadingPreview: true)));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final bytes = await tester.runAsync(() async {
+        final img = await boundary.toImage(pixelRatio: 1);
+        return img.toByteData(format: ui.ImageByteFormat.png);
+      });
+      final out = File('../../docs/modules/ROOT/images/screenshot.png')..parent.createSync(recursive: true);
+      out.writeAsBytesSync(bytes!.buffer.asUint8List());
+      addTearDown(tester.view.reset);
+    } finally {
+      debugDisableShadows = prevDisableShadows;
     }
-    tester.view.physicalSize = const Size(1600, 940);
-    tester.view.devicePixelRatio = 1;
-    final s = EditorState();
-    await tester.runAsync(() async {
-      await s.init();
-      await s.openProject(tmp.path);
-    });
-    s.selectedPath = [0, 1, 0, 4];
-    s.zoom = 0.82;
-    final key = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(key: key, child: VisualAppEditorApp(s)));
-    await tester.pump(const Duration(milliseconds: 300));
-    final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final bytes = await tester.runAsync(() async {
-      final img = await boundary.toImage(pixelRatio: 1);
-      return img.toByteData(format: ui.ImageByteFormat.png);
-    });
-    final out = File('../../docs/modules/ROOT/images/screenshot.png')..parent.createSync(recursive: true);
-    out.writeAsBytesSync(bytes!.buffer.asUint8List());
-    addTearDown(tester.view.reset);
   });
 }

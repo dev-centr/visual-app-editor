@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/dev-centr/app-essentials.git
       path: packages/flutter
-      ref: v0.1.0
+      ref: 3df3ad92e0afa667d8a9c94955251897838d75c2
 
 dev_dependencies:
   flutter_test:

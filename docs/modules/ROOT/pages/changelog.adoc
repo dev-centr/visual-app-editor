@@ -7,6 +7,12 @@ Functional changes to Visual App Editor, newest first.
 
 image::screenshot.png[Visual App Editor editor]
 
+== 2027-01-01
+
+=== App Updater launch gate
+
+* Desktop launch asks the suite App Updater through `app_essentials`. Check for updates talks to that service when it is running.
+
 == 2026-12-18
 
 Added standalone Vite plugin, CLI, and SolidJS 2.0 adapter (`@devcentr/vae-vite` and `@devcentr/vae-solid-adapter`).
